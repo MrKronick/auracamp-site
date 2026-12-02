@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AuraCamp — Плагин для Minecraft Paper 1.21+ | MrKronick</title>
+    <title>AuraCamp — Плагин для Minecraft (Paper, Folia, Spigot 1.21+) | MrKronick</title>
+    <meta name="description" content="AuraCamp — командные костры для Minecraft: 3 уровня, лечащая аура, щит от тушения, алмазный магазин и компас возврата на базу. Paper, Purpur, Folia, Spigot 1.21–26.x.">
+    <meta name="theme-color" content="#08090c">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AuraCamp — командные костры для Minecraft">
+    <meta property="og:description" content="Лечащая аура, щит от тушения, магазин улучшений и компас возврата на базу. Paper, Purpur, Folia, Spigot 1.21–26.x.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6b2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -43,6 +49,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
+        html { scroll-padding-top: 6rem; }
+
         body {
             background-color: #08090c;
             color: #f3f4f6;
@@ -50,15 +58,13 @@
             overflow-x: hidden;
         }
 
-        /* Subtle grid pattern */
         .bg-obsidian-grid {
             background-size: 48px 48px;
-            background-image: 
+            background-image:
                 linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
         }
 
-        /* Glassmorphism cards */
         .glass-card {
             background: rgba(20, 24, 32, 0.72);
             backdrop-filter: blur(14px);
@@ -73,18 +79,16 @@
             box-shadow: 0 14px 35px -10px rgba(255, 107, 43, 0.16);
         }
 
-        /* Tier specific glows */
-        .glow-ember {
-            box-shadow: 0 0 30px rgba(255, 107, 43, 0.28);
-        }
-        .glow-soul {
-            box-shadow: 0 0 30px rgba(56, 189, 248, 0.28);
-        }
-        .glow-amethyst {
-            box-shadow: 0 0 30px rgba(192, 132, 252, 0.28);
+        .glass-static:hover {
+            transform: none;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: none;
         }
 
-        /* Scroll reveal animations */
+        .glow-ember { box-shadow: 0 0 30px rgba(255, 107, 43, 0.28); }
+        .glow-soul { box-shadow: 0 0 30px rgba(56, 189, 248, 0.28); }
+        .glow-amethyst { box-shadow: 0 0 30px rgba(192, 132, 252, 0.28); }
+
         .reveal {
             opacity: 0;
             transform: translateY(24px);
@@ -95,51 +99,163 @@
             transform: translateY(0);
         }
 
-        /* Campfire pulse animation */
         @keyframes pulseRing {
             0% { transform: scale(0.95); opacity: 0.7; }
             50% { transform: scale(1.03); opacity: 1; }
             100% { transform: scale(0.95); opacity: 0.7; }
         }
-        .animate-ring {
-            animation: pulseRing 3.5s ease-in-out infinite;
+        .animate-ring { animation: pulseRing 3.5s ease-in-out infinite; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #08090c; }
+        ::-webkit-scrollbar-thumb { background: #272f3d; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff6b2b; }
+
+        :focus-visible {
+            outline: 2px solid #fb923c;
+            outline-offset: 2px;
         }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #08090c;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #272f3d;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
+        .skip-link {
+            position: absolute;
+            left: 1rem;
+            top: -4rem;
+            z-index: 60;
+            padding: 0.6rem 1rem;
+            border-radius: 0.75rem;
             background: #ff6b2b;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.875rem;
+            transition: top 0.2s ease;
+        }
+        .skip-link:focus { top: 1rem; }
+
+        html[lang="ru"] .en,
+        html[lang="en"] .ru { display: none !important; }
+
+        .wiki-prose p { color: #9ca3af; font-size: 0.95rem; line-height: 1.75; margin: 0.8rem 0; }
+        .wiki-prose strong { color: #f3f4f6; font-weight: 600; }
+        .wiki-prose ul, .wiki-prose ol { margin: 0.8rem 0; padding-left: 1.25rem; color: #9ca3af; font-size: 0.95rem; line-height: 1.75; }
+        .wiki-prose ul { list-style: disc; }
+        .wiki-prose ol { list-style: decimal; }
+        .wiki-prose li { margin: 0.3rem 0; padding-left: 0.2rem; }
+        .wiki-prose li::marker { color: #fb923c; }
+        .wiki-prose h3 { color: #fff; font-weight: 700; font-size: 1.15rem; margin: 2rem 0 0.4rem; }
+        .wiki-prose a { color: #fb923c; text-decoration: underline; text-underline-offset: 3px; }
+        .wiki-prose a:hover { color: #fdba74; }
+
+        .wiki-prose code, .inline-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82em;
+            color: #fb923c;
+            background: rgba(8, 9, 12, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+            background: rgba(20, 24, 32, 0.5);
+        }
+        .wiki-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 520px; }
+        .wiki-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            color: #d1d5db;
+            font-weight: 600;
+            background: rgba(28, 34, 45, 0.9);
+            white-space: nowrap;
+        }
+        .wiki-table td {
+            padding: 0.7rem 1rem;
+            color: #9ca3af;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            vertical-align: top;
+            line-height: 1.6;
+        }
+        .wiki-table td:first-child { color: #f3f4f6; }
+        .wiki-table td code { white-space: nowrap; }
+
+        .callout {
+            border-left: 3px solid #fb923c;
+            border-radius: 0.75rem;
+            padding: 0.9rem 1.1rem;
+            margin: 1.2rem 0;
+            background: rgba(20, 24, 32, 0.72);
+        }
+        .callout p { margin: 0; }
+        .callout.info { border-color: #38bdf8; }
+        .callout.tip { border-color: #c084fc; }
+        .callout.warn { border-color: #f59e0b; }
+
+        .code-block { position: relative; margin: 1rem 0; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1rem; background: rgba(8, 9, 12, 0.7); }
+        .code-block pre { margin: 0; padding: 1rem 1.1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; color: #d1d5db; }
+        .code-copy {
+            position: absolute; top: 0.5rem; right: 0.5rem;
+            padding: 0.3rem 0.6rem; border-radius: 0.5rem;
+            background: rgba(28, 34, 45, 0.9); color: #9ca3af;
+            font-size: 0.7rem; font-weight: 600; cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .code-copy:hover { color: #fff; }
+
+        .wiki-article { padding: 2.75rem 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+        .wiki-article:first-of-type { border-top: 0; padding-top: 0; }
+        .anchor-btn { opacity: 0; margin-left: 0.5rem; color: #6b7280; font-size: 0.9rem; cursor: pointer; transition: opacity 0.2s; }
+        .wiki-article h2:hover .anchor-btn, .anchor-btn:focus-visible { opacity: 1; }
+
+        .toc-link { display: block; padding: 0.45rem 0.75rem; border-left: 2px solid transparent; color: #9ca3af; font-size: 0.875rem; border-radius: 0 0.5rem 0.5rem 0; transition: color 0.2s, background 0.2s, border-color 0.2s; }
+        .toc-link:hover { color: #fb923c; background: rgba(255, 255, 255, 0.03); }
+        .toc-link.active { color: #fff; border-left-color: #ff6b2b; background: rgba(255, 107, 43, 0.08); }
+
+        details.faq { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1rem; background: rgba(20, 24, 32, 0.6); margin: 0.6rem 0; }
+        details.faq summary { cursor: pointer; list-style: none; padding: 0.95rem 1.1rem; font-weight: 600; color: #f3f4f6; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.95rem; }
+        details.faq summary::-webkit-details-marker { display: none; }
+        details.faq summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 0.7rem; color: #fb923c; transition: transform 0.2s; }
+        details.faq[open] summary::after { transform: rotate(180deg); }
+        details.faq[open] { border-color: rgba(255, 107, 43, 0.3); }
+        details.faq .faq-body { padding: 0 1.1rem 0.9rem; }
+        details.faq .faq-body p { margin: 0.4rem 0; }
+
+        mark { background: rgba(255, 107, 43, 0.28); color: #fff; border-radius: 0.2rem; padding: 0 0.1rem; }
+
+        .release-notes h3 { color: #fff; font-weight: 700; font-size: 0.95rem; margin: 1rem 0 0.2rem; }
+        .release-notes ul, .release-notes ol { margin: 0.4rem 0; }
+        .release-notes p { font-size: 0.875rem; margin: 0.4rem 0; }
+        .release-notes pre { background: rgba(8, 9, 12, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0.75rem; padding: 0.75rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #d1d5db; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .animate-ring { animation: none; }
+            .glass-card, .glass-card:hover { transition: none; transform: none; }
         }
     </style>
+    <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 </head>
-<body class="bg-obsidian-950 bg-obsidian-grid min-h-screen flex flex-col justify-between selection:bg-ember-500 selection:text-white">
+<body class="bg-obsidian-950 bg-obsidian-grid min-h-screen selection:bg-ember-500 selection:text-white">
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-obsidian-800 border border-ember-500/60 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+    <a href="#main" class="skip-link" data-i18n="skip">Перейти к содержимому</a>
+
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-obsidian-800 border border-ember-500/60 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
         <span class="w-7 h-7 rounded-full bg-ember-500/20 text-ember-400 flex items-center justify-center">
             <i class="fa-solid fa-check text-sm"></i>
         </span>
         <span id="toast-message" class="font-medium text-sm">Скопировано в буфер обмена!</span>
     </div>
 
-    <!-- Sticky Glass Navbar -->
     <header class="sticky top-0 z-40 bg-obsidian-950/80 backdrop-blur-xl border-b border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <!-- Brand Logo -->
-            <a href="#" class="flex items-center gap-3.5 group">
+            <a href="#top" class="flex items-center gap-3.5 group">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-ember-500 to-amber-500 p-0.5 shadow-lg shadow-ember-500/20 group-hover:scale-105 transition-transform">
                     <div class="w-full h-full bg-obsidian-900 rounded-[14px] flex items-center justify-center">
-                        <!-- Custom SVG Campfire Icon -->
-                        <svg class="w-6 h-6 text-ember-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="w-6 h-6 text-ember-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="rgba(255, 107, 43, 0.25)"/>
                             <path d="M5 20l14-3" stroke="#d97706" stroke-width="2.5"/>
                             <path d="M19 20L5 17" stroke="#b45309" stroke-width="2.5"/>
@@ -150,56 +266,62 @@
                     <div class="flex items-center gap-2">
                         <span class="text-xl font-black tracking-tight text-white">Aura<span class="text-ember-500">Camp</span></span>
                     </div>
-                    <span class="text-[11px] font-mono text-ember-400/90 tracking-wider block">v0.0.1-BETA • Paper 1.21+</span>
+                    <span class="text-[11px] font-mono text-ember-400/90 tracking-wider block">v<span class="js-version">0.1.0-BETA</span> • 1.21 — 26.x</span>
                 </div>
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-gray-300">
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-300" aria-label="Main">
                 <a href="#tiers" class="hover:text-ember-400 transition-colors" data-i18n="nav_tiers">Уровни и Магазин</a>
                 <a href="#features" class="hover:text-ember-400 transition-colors" data-i18n="nav_features">Механики</a>
                 <a href="#commands" class="hover:text-ember-400 transition-colors" data-i18n="nav_commands">Команды и Конфиг</a>
+                <a href="#wiki" class="hover:text-ember-400 transition-colors" data-i18n="nav_wiki">Вики</a>
                 <a href="#install" class="hover:text-ember-400 transition-colors" data-i18n="nav_install">Установка</a>
             </nav>
 
-            <!-- Right Controls: Language Switcher + Download -->
             <div class="hidden sm:flex items-center gap-3">
-                <button id="lang-toggle" onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-bold text-gray-200 flex items-center gap-2 transition-colors cursor-pointer" title="Switch Language / Сменить язык">
+                <button type="button" data-open-search class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-bold text-gray-200 flex items-center gap-2 transition-colors cursor-pointer" data-i18n-title="search_title" title="Поиск по вики ( / )">
+                    <i class="fa-solid fa-magnifying-glass text-ember-400"></i>
+                    <span class="hidden xl:inline" data-i18n="search_btn">Поиск</span>
+                </button>
+
+                <button type="button" id="lang-toggle" onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-bold text-gray-200 flex items-center gap-2 transition-colors cursor-pointer" title="Switch Language / Сменить язык">
                     <i class="fa-solid fa-globe text-ember-400"></i>
                     <span id="lang-label">RU</span>
                 </button>
 
-                <a href="https://github.com/MrKronick/AuraCamp/releases/download/V0.0.1/AuraCamp-0.0.1-BETA.jar" 
-                   class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-ember-500 to-amber-500 hover:from-ember-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-ember-500/25 transition-all flex items-center gap-2 transform hover:-translate-y-0.5">
+                <a href="https://github.com/MrKronick/AuraCamp/releases/latest"
+                   class="js-download px-5 py-2.5 rounded-xl bg-gradient-to-r from-ember-500 to-amber-500 hover:from-ember-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-ember-500/25 transition-all flex items-center gap-2 transform hover:-translate-y-0.5">
                     <i class="fa-solid fa-download"></i>
                     <span data-i18n="nav_download">Скачать .JAR</span>
                 </a>
             </div>
 
-            <!-- Mobile Menu Button -->
             <div class="flex items-center gap-2 sm:hidden">
-                <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-obsidian-800 border border-white/10 text-xs font-bold text-ember-400">
+                <button type="button" onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-obsidian-800 border border-white/10 text-xs font-bold text-ember-400" aria-label="Switch language">
                     <span id="lang-label-mobile">RU</span>
                 </button>
-                <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-obsidian-800 border border-white/10 text-gray-200 hover:text-ember-400 focus:outline-none" aria-label="Menu">
+                <button type="button" id="mobile-menu-btn" class="p-2.5 rounded-xl bg-obsidian-800 border border-white/10 text-gray-200 hover:text-ember-400" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
                     <i class="fa-solid fa-bars text-lg"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Mobile Dropdown Drawer -->
         <div id="mobile-menu" class="hidden lg:hidden bg-obsidian-900/95 backdrop-blur-xl border-b border-white/10 px-5 py-6 space-y-4">
             <a href="#tiers" class="block py-2 text-base font-medium text-gray-200 hover:text-ember-400 mobile-link" data-i18n="nav_tiers">Уровни и Магазин</a>
             <a href="#features" class="block py-2 text-base font-medium text-gray-200 hover:text-ember-400 mobile-link" data-i18n="nav_features">Механики</a>
             <a href="#commands" class="block py-2 text-base font-medium text-gray-200 hover:text-ember-400 mobile-link" data-i18n="nav_commands">Команды и Конфиг</a>
+            <a href="#wiki" class="block py-2 text-base font-medium text-gray-200 hover:text-ember-400 mobile-link" data-i18n="nav_wiki">Вики</a>
             <a href="#install" class="block py-2 text-base font-medium text-gray-200 hover:text-ember-400 mobile-link" data-i18n="nav_install">Установка</a>
             <div class="pt-3 border-t border-white/10 flex flex-col gap-3">
-                <a href="https://github.com/MrKronick/AuraCamp/releases/download/V0.0.1/AuraCamp-0.0.1-BETA.jar" 
-                   class="w-full py-3.5 rounded-xl bg-gradient-to-r from-ember-500 to-amber-500 text-white font-bold text-center text-sm shadow-lg shadow-ember-500/20 flex items-center justify-center gap-2">
+                <button type="button" data-open-search class="w-full py-3 rounded-xl bg-obsidian-800 border border-white/10 text-gray-200 font-semibold text-center text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-ember-400"></i> <span data-i18n="search_btn">Поиск</span>
+                </button>
+                <a href="https://github.com/MrKronick/AuraCamp/releases/latest"
+                   class="js-download w-full py-3.5 rounded-xl bg-gradient-to-r from-ember-500 to-amber-500 text-white font-bold text-center text-sm shadow-lg shadow-ember-500/20 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-download"></i>
-                    <span data-i18n="hero_download_btn">Скачать v0.0.1-BETA (.jar)</span>
+                    <span data-i18n="dl_btn">Скачать последнюю версию</span>
                 </a>
-                <a href="https://github.com/MrKronick/AuraCamp" target="_blank"
+                <a href="https://github.com/MrKronick/AuraCamp" target="_blank" rel="noopener"
                    class="w-full py-3 rounded-xl bg-obsidian-800 border border-white/10 text-gray-200 font-semibold text-center text-sm flex items-center justify-center gap-2">
                     <i class="fa-brands fa-github"></i> GitHub
                 </a>
@@ -207,63 +329,59 @@
         </div>
     </header>
 
-    <!-- Hero Section with Animated Fire Embers Canvas -->
-    <section class="relative pt-16 pb-24 md:pt-24 md:pb-32 overflow-hidden">
-        <!-- Ambient Radial Glows -->
+    <main id="main">
+
+    <section id="top" class="relative pt-16 pb-24 md:pt-24 md:pb-32 overflow-hidden">
         <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[750px] h-[320px] bg-ember-500/15 blur-[140px] rounded-full pointer-events-none"></div>
         <div class="absolute top-12 right-1/4 w-[350px] h-[250px] bg-amber-500/10 blur-[120px] rounded-full pointer-events-none"></div>
 
-        <!-- HTML5 Canvas for Floating Fire Embers -->
-        <canvas id="ember-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <canvas id="ember-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-            <!-- Status Pill -->
             <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-obsidian-800/90 border border-ember-500/35 text-ember-400 text-xs sm:text-sm font-semibold mb-7 shadow-lg">
                 <span class="relative flex h-2.5 w-2.5">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ember-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-ember-500"></span>
                 </span>
-                <span data-i18n="hero_badge">Paper & Purpur 1.21+ • Без зависимостей • Хранение в PDC</span>
+                <span data-i18n="hero_badge">Paper • Purpur • Folia • Spigot • Без зависимостей</span>
             </div>
 
-            <!-- Main Headline -->
             <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white mb-6 leading-[1.12]">
                 <span data-i18n="hero_title_1">Преврати обычный костёр</span><br class="hidden sm:block">
                 <span class="bg-gradient-to-r from-ember-400 via-ember-500 to-amber-400 bg-clip-text text-transparent" data-i18n="hero_title_2">в сердце командной базы</span>
             </h1>
 
-            <!-- Subtitle -->
             <p class="text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-10 leading-relaxed font-normal" data-i18n="hero_subtitle">
-                3 уровня прокачки костра, лечащая аура для союзников, физический щит от тушения, алмазный магазин улучшений и умная защита в PvP — без баз данных и лишней нагрузки на сервер.
+                3 уровня прокачки костра, лечащая аура для союзников, щит от тушения, алмазный магазин улучшений и умная защита в PvP — без баз данных и лишней нагрузки на сервер.
             </p>
 
-            <!-- Primary & Secondary CTA Buttons -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto">
-                <a href="https://github.com/MrKronick/AuraCamp/releases/download/V0.0.1/AuraCamp-0.0.1-BETA.jar" 
-                   class="w-full sm:w-auto flex-1 px-7 py-4 rounded-2xl bg-gradient-to-r from-ember-500 to-amber-500 hover:from-ember-400 hover:to-amber-400 text-white font-extrabold text-base shadow-xl shadow-ember-500/25 hover:scale-[1.03] active:scale-[0.99] transition-all flex items-center justify-center gap-3">
+                <a href="https://github.com/MrKronick/AuraCamp/releases/latest"
+                   class="js-download w-full sm:w-auto flex-1 px-7 py-4 rounded-2xl bg-gradient-to-r from-ember-500 to-amber-500 hover:from-ember-400 hover:to-amber-400 text-white font-extrabold text-base shadow-xl shadow-ember-500/25 hover:scale-[1.03] active:scale-[0.99] transition-all flex items-center justify-center gap-3">
                     <i class="fa-solid fa-download text-lg"></i>
-                    <span data-i18n="hero_download_btn">Скачать v0.0.1-BETA (.jar)</span>
+                    <span data-i18n="dl_btn">Скачать последнюю версию</span>
                 </a>
-                <a href="https://github.com/MrKronick/AuraCamp" target="_blank"
+                <a href="https://github.com/MrKronick/AuraCamp" target="_blank" rel="noopener"
                    class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-obsidian-800/90 hover:bg-obsidian-700 border border-white/15 text-gray-100 font-bold text-base transition-all flex items-center justify-center gap-3">
                     <i class="fa-brands fa-github text-xl"></i>
                     <span data-i18n="hero_github_btn">Исходный код</span>
                 </a>
             </div>
 
-            <!-- Key Highlights Strip -->
-            <div class="mt-14 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
+            <p id="hero-release-meta" class="mt-5 text-xs sm:text-sm text-gray-400 min-h-[1.25rem]"></p>
+
+            <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
                 <div class="glass-card rounded-2xl p-4 text-center">
-                    <div class="text-ember-400 font-black text-xl sm:text-2xl font-mono">0 БД</div>
+                    <div class="text-ember-400 font-black text-xl sm:text-2xl font-mono" data-i18n="stat_pdc_v">0 БД</div>
                     <div class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="stat_pdc">Хранение в блоке (PDC)</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4 text-center">
-                    <div class="text-soul-400 font-black text-xl sm:text-2xl font-mono">3 Уровня</div>
+                    <div class="text-soul-400 font-black text-xl sm:text-2xl font-mono" data-i18n="stat_tiers_v">3 Уровня</div>
                     <div class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="stat_tiers">Прогрессия костра</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4 text-center">
-                    <div class="text-amethyst-400 font-black text-xl sm:text-2xl font-mono">100×100</div>
-                    <div class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="stat_radius">Макс. радиус ауры</div>
+                    <div class="text-amethyst-400 font-black text-xl sm:text-2xl font-mono" data-i18n="stat_radius_v">до 100</div>
+                    <div class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="stat_radius">Макс. радиус ауры (блоков)</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4 text-center">
                     <div class="text-emerald-400 font-black text-xl sm:text-2xl font-mono">RU / EN</div>
@@ -273,7 +391,6 @@
         </div>
     </section>
 
-    <!-- Interactive Campfire Tier & Shop Simulator -->
     <section id="tiers" class="py-20 sm:py-28 bg-obsidian-900/60 border-y border-white/5 relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-12 reveal">
@@ -282,217 +399,346 @@
                 <p class="text-gray-400 mt-3 text-sm sm:text-base" data-i18n="tiers_desc">Нажмите на уровень ниже, чтобы посмотреть характеристики, ресурсы для улучшения и возможности 3-го уровня.</p>
             </div>
 
-            <!-- Interactive Tier Tabs -->
-            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-10 reveal">
-                <button onclick="selectTier(1)" id="tab-tier-1" class="tier-tab active px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-ember-500 bg-ember-500/15 text-white shadow-lg shadow-ember-500/15 cursor-pointer">
+            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-10 reveal" role="tablist" aria-label="Tiers">
+                <button type="button" role="tab" aria-selected="true" aria-controls="tier-display-card" onclick="selectTier(1)" id="tab-tier-1" class="tier-tab active px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-ember-500 bg-ember-500/15 text-white shadow-lg shadow-ember-500/15 cursor-pointer">
                     <i class="fa-solid fa-fire text-ember-500"></i>
                     <span data-i18n="tab_t1">Уровень 1 • Обычный</span>
                 </button>
-                <button onclick="selectTier(2)" id="tab-tier-2" class="tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-soul-400/50 cursor-pointer">
+                <button type="button" role="tab" aria-selected="false" aria-controls="tier-display-card" onclick="selectTier(2)" id="tab-tier-2" class="tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-soul-400/50 cursor-pointer">
                     <i class="fa-solid fa-fire-flame-curved text-soul-400"></i>
                     <span data-i18n="tab_t2">Уровень 2 • Костёр душ</span>
                 </button>
-                <button onclick="selectTier(3)" id="tab-tier-3" class="tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-amethyst-400/50 cursor-pointer">
+                <button type="button" role="tab" aria-selected="false" aria-controls="tier-display-card" onclick="selectTier(3)" id="tab-tier-3" class="tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-amethyst-400/50 cursor-pointer">
                     <i class="fa-solid fa-wand-magic-sparkles text-amethyst-400"></i>
                     <span data-i18n="tab_t3">Уровень 3 • Мастер-база</span>
                 </button>
-                <button onclick="selectTier(4)" id="tab-tier-4" class="tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-cyan-400/50 cursor-pointer">
+                <button type="button" role="tab" aria-selected="false" aria-controls="tier-display-card" onclick="selectTier(4)" id="tab-tier-4" class="tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-cyan-400/50 cursor-pointer">
                     <i class="fa-solid fa-gem text-cyan-400"></i>
                     <span data-i18n="tab_shop">Магазин (3 ур.)</span>
                 </button>
             </div>
 
-            <!-- Interactive Display Card -->
-            <div id="tier-display-card" class="glass-card rounded-3xl p-6 sm:p-10 max-w-5xl mx-auto border border-ember-500/40 glow-ember transition-all duration-300 reveal">
-                <div id="tier-content">
-                    <!-- Populated dynamically by JS -->
-                </div>
+            <div id="tier-display-card" role="tabpanel" aria-live="polite" class="glass-card glass-static rounded-3xl p-6 sm:p-10 max-w-5xl mx-auto border border-ember-500/40 glow-ember transition-all duration-300 reveal">
+                <div id="tier-content"></div>
             </div>
         </div>
     </section>
 
-    <!-- Core Features Bento Grid -->
     <section id="features" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto mb-16 reveal">
             <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2" data-i18n="feat_eyebrow">Архитектура и геймплей</span>
             <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight" data-i18n="feat_title">Продумано для выживания и SMP</h2>
-            <p class="text-gray-400 mt-3 text-sm sm:text-base" data-i18n="feat_desc">Никаких лишних зависимостей и тормозов — только чистый Paper API и продуманные игровые механики.</p>
+            <p class="text-gray-400 mt-3 text-sm sm:text-base" data-i18n="feat_desc">Никаких лишних зависимостей и тормозов — только продуманные игровые механики, которые одинаково работают на разных ядрах.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Feature 1 -->
             <div class="glass-card rounded-3xl p-7 reveal">
                 <div class="w-12 h-12 rounded-2xl bg-ember-500/15 border border-ember-500/30 flex items-center justify-center text-ember-400 text-xl mb-5">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f1_title">Переключаемый физический щит</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f1_desc">Включайте и выключайте защиту костра от тушения врагами (лопатой или водой) в один клик через меню Shift + ПКМ.</p>
+                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f1_title">Щит от тушения</h3>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f1_desc">Враги тушат костёр только лопатой или водой, и каждый удар снимает прочность щита. Щит сам восстанавливается, а команда получает уведомление, когда его пробили.</p>
             </div>
 
-            <!-- Feature 2 -->
             <div class="glass-card rounded-3xl p-7 reveal">
                 <div class="w-12 h-12 rounded-2xl bg-soul-400/15 border border-soul-400/30 flex items-center justify-center text-soul-400 text-xl mb-5">
-                    <i class="fa-solid fa-swords"></i>
+                    <i class="fa-solid fa-crosshairs"></i>
                 </div>
                 <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f2_title">Интеграция с режимом боя (PvP)</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f2_desc">Встроенный Combat-Tag автоматически отключает лечение от костра и телепортацию по компасу во время сражений с игроками.</p>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f2_desc">Встроенный Combat-Tag (стрелы тоже считаются) отключает лечение от костра и телепортацию по компасу во время сражений с игроками.</p>
             </div>
 
-            <!-- Feature 3 -->
             <div class="glass-card rounded-3xl p-7 reveal">
                 <div class="w-12 h-12 rounded-2xl bg-amethyst-400/15 border border-amethyst-400/30 flex items-center justify-center text-amethyst-400 text-xl mb-5">
                     <i class="fa-solid fa-compass"></i>
                 </div>
                 <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f3_title">Компас возврата на базу</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f3_desc">Привяжите обычный компас к костру 3-го уровня, чтобы мгновенно телепортироваться в свой лагерь из любой точки мира.</p>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f3_desc">Привяжите обычный компас к костру 3-го уровня и возвращайтесь в лагерь из любой точки мира: с перезарядкой, проверкой боя и безопасной точкой приземления.</p>
             </div>
 
-            <!-- Feature 4 -->
             <div class="glass-card rounded-3xl p-7 reveal">
                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-5">
                     <i class="fa-solid fa-microchip"></i>
                 </div>
                 <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f4_title">Хранение в блоке (PDC)</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f4_desc">Все уровни, участники команды и купленные улучшения сохраняются прямо в блок костра через PersistentDataContainer.</p>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f4_desc">Уровни, участники команды и купленные улучшения хранятся прямо в блоке костра и восстанавливаются после перезапуска сервера.</p>
             </div>
 
-            <!-- Feature 5 -->
             <div class="glass-card rounded-3xl p-7 reveal">
                 <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-5">
                     <i class="fa-solid fa-users-gear"></i>
                 </div>
                 <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f5_title">Приватная команда лагеря</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f5_desc">Лечение, баффы и защита от мобов работают только для владельца и участников, добавленных через <code class="text-ember-400 font-mono text-xs">/cp team</code>.</p>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f5_desc">Лечение, баффы и защита работают только для владельца и участников. Приглашения через <code class="text-ember-400 font-mono text-xs">/cp team add</code> истекают, а выйти можно командой <code class="text-ember-400 font-mono text-xs">/cp team leave</code>.</p>
             </div>
 
-            <!-- Feature 6 -->
             <div class="glass-card rounded-3xl p-7 reveal">
                 <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 text-xl mb-5">
                     <i class="fa-solid fa-palette"></i>
                 </div>
-                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f6_title">MiniMessage и ActionBar</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f6_desc">Современные градиенты Kyori Adventure и гибкая настройка вывода уведомлений: в чат, в ActionBar или сразу в оба места.</p>
+                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f6_title">Цвета, HEX и градиенты</h3>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f6_desc">Сообщения поддерживают теги вроде <code class="text-ember-400 font-mono text-xs">&lt;red&gt;</code>, <code class="text-ember-400 font-mono text-xs">&lt;#ff8800&gt;</code> и <code class="text-ember-400 font-mono text-xs">&lt;gradient&gt;</code>. Вывод настраивается: чат, ActionBar или оба сразу.</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-7 reveal">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 text-xl mb-5">
+                    <i class="fa-solid fa-server"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f7_title">Один jar для разных ядер</h3>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f7_desc">Paper, Purpur, Folia и Spigot, Minecraft 1.21–26.x. Подходящий адаптер выбирается автоматически при запуске сервера.</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-7 reveal">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 text-xl mb-5">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f8_title">Проверка прав при каждом клике</h3>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f8_desc">Чужие игроки не открывают меню вашего лагеря, не покупают улучшения и не привязывают компас к вашей базе.</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-7 reveal">
+                <div class="w-12 h-12 rounded-2xl bg-lime-500/15 border border-lime-500/30 flex items-center justify-center text-lime-400 text-xl mb-5">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2.5" data-i18n="f9_title">Защита сервера от спама</h3>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="f9_desc">Лимиты лагерей на игрока и на чанк, проверка значений в конфиге и состояние костров в памяти без лишних обращений к блокам.</p>
             </div>
         </div>
     </section>
 
-    <!-- Commands, Permissions & Config Section -->
     <section id="commands" class="py-20 sm:py-28 bg-obsidian-900/60 border-y border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                <!-- Left Column: Commands & Permissions -->
                 <div class="lg:col-span-6 reveal">
                     <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2" data-i18n="cmd_eyebrow">Управление</span>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4" data-i18n="cmd_title">Команды и права доступа</h2>
-                    <p class="text-gray-400 text-sm sm:text-base mb-8" data-i18n="cmd_desc">Умное автодополнение (Tab-Complete) скрывает админ-команды от обычных игроков.</p>
+                    <p class="text-gray-400 text-sm sm:text-base mb-8" data-i18n="cmd_desc">Умное автодополнение (Tab-Complete) подсказывает только доступные команды и скрывает невидимых игроков. Алиасы: /auracamp, /camp.</p>
 
-                    <div class="space-y-3.5">
-                        <!-- Command 1 -->
-                        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <code class="text-ember-400 font-mono font-bold text-sm sm:text-base">/cp team add &lt;игрок&gt;</code>
-                                    <button onclick="copyText('/cp team add ')" class="text-gray-500 hover:text-white transition-colors" title="Copy">
-                                        <i class="fa-regular fa-copy text-xs"></i>
-                                    </button>
-                                </div>
-                                <p class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="cmd_add_desc">Добавить друга в команду ближайшего костра (в радиусе 6 блоков).</p>
-                            </div>
-                            <span class="self-start sm:self-center px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold whitespace-nowrap" data-i18n="perm_player">Игроки</span>
-                        </div>
-
-                        <!-- Command 2 -->
-                        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <code class="text-ember-400 font-mono font-bold text-sm sm:text-base">/cp team remove &lt;игрок&gt;</code>
-                                    <button onclick="copyText('/cp team remove ')" class="text-gray-500 hover:text-white transition-colors" title="Copy">
-                                        <i class="fa-regular fa-copy text-xs"></i>
-                                    </button>
-                                </div>
-                                <p class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="cmd_rem_desc">Исключить участника из вашей базы.</p>
-                            </div>
-                            <span class="self-start sm:self-center px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold whitespace-nowrap" data-i18n="perm_player">Игроки</span>
-                        </div>
-
-                        <!-- Command 3 -->
-                        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <code class="text-ember-400 font-mono font-bold text-sm sm:text-base">/cp team list</code>
-                                    <button onclick="copyText('/cp team list')" class="text-gray-500 hover:text-white transition-colors" title="Copy">
-                                        <i class="fa-regular fa-copy text-xs"></i>
-                                    </button>
-                                </div>
-                                <p class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="cmd_list_desc">Показать список участников и занятые слоты костра.</p>
-                            </div>
-                            <span class="self-start sm:self-center px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold whitespace-nowrap" data-i18n="perm_player">Игроки</span>
-                        </div>
-
-                        <!-- Command 4 -->
-                        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-amethyst-400/25">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <code class="text-amethyst-400 font-mono font-bold text-sm sm:text-base">/cp reload</code>
-                                    <button onclick="copyText('/cp reload')" class="text-gray-500 hover:text-white transition-colors" title="Copy">
-                                        <i class="fa-regular fa-copy text-xs"></i>
-                                    </button>
-                                </div>
-                                <p class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="cmd_rel_desc">Мгновенная перезагрузка конфигурации и файлов локализации.</p>
-                            </div>
-                            <span class="self-start sm:self-center px-3 py-1 rounded-lg bg-amethyst-400/15 text-amethyst-400 border border-amethyst-400/30 text-xs font-mono font-semibold whitespace-nowrap">auracamp.admin / OP</span>
-                        </div>
-                    </div>
+                    <div id="cmd-list" class="space-y-3.5"></div>
                 </div>
 
-                <!-- Right Column: Interactive YAML Preview -->
                 <div class="lg:col-span-6 reveal">
-                    <div class="glass-card rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
-                        <!-- Window Header -->
+                    <div class="glass-card glass-static rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
                         <div class="bg-obsidian-950/90 px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
                                 <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
                                 <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
                                 <div class="ml-3 flex gap-1.5">
-                                    <button onclick="switchYaml('config')" id="yaml-btn-config" class="px-3 py-1 rounded-lg bg-ember-500/20 text-ember-400 font-mono text-xs font-semibold cursor-pointer">config.yml</button>
-                                    <button onclick="switchYaml('plugin')" id="yaml-btn-plugin" class="px-3 py-1 rounded-lg text-gray-400 hover:text-white font-mono text-xs font-semibold cursor-pointer">plugin.yml</button>
+                                    <button type="button" onclick="switchYaml('config')" id="yaml-btn-config" class="px-3 py-1 rounded-lg bg-ember-500/20 text-ember-400 font-mono text-xs font-semibold cursor-pointer">config.yml</button>
+                                    <button type="button" onclick="switchYaml('plugin')" id="yaml-btn-plugin" class="px-3 py-1 rounded-lg text-gray-400 hover:text-white font-mono text-xs font-semibold cursor-pointer">plugin.yml</button>
                                 </div>
                             </div>
-                            <button onclick="copyCurrentYaml()" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <button type="button" onclick="copyCurrentYaml()" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-gray-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
                                 <i class="fa-regular fa-copy text-ember-400"></i>
                                 <span data-i18n="btn_copy">Копировать</span>
                             </button>
                         </div>
 
-                        <!-- Code Body -->
-                        <div class="p-5 sm:p-6 bg-obsidian-950/60 overflow-x-auto">
+                        <div class="p-5 sm:p-6 bg-obsidian-950/60 overflow-auto max-h-[560px]">
                             <pre id="yaml-code-block" class="font-mono text-xs sm:text-sm leading-relaxed text-gray-300"></pre>
                         </div>
                     </div>
+                    <p class="text-xs text-gray-500 mt-3" data-i18n="yaml_note">Это файл из актуального релиза. Полный справочник по ключам есть в разделе «Конфигурация» вики.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Installation & System Requirements Section -->
-    <section id="install" class="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="wiki" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-12 reveal">
+            <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2" data-i18n="wiki_eyebrow">Документация</span>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight" data-i18n="wiki_title">Вики AuraCamp</h2>
+            <p class="text-gray-400 mt-3 text-sm sm:text-base" data-i18n="wiki_desc">Как работает каждая механика, что и где настраивается и что делать, если что-то пошло не так.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <aside class="lg:col-span-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto pr-1">
+                <div class="relative">
+                    <label for="wiki-search" class="sr-only" data-i18n="search_label">Поиск по вики</label>
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm pointer-events-none"></i>
+                    <input id="wiki-search" type="search" autocomplete="off" data-i18n-placeholder="search_placeholder" placeholder="Поиск по вики…" class="w-full pl-10 pr-10 py-3 rounded-2xl bg-obsidian-800/90 border border-white/10 text-sm text-gray-100 placeholder-gray-500 focus:border-ember-500/60">
+                    <kbd class="hidden sm:block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border border-white/15 text-[10px] font-mono text-gray-500">/</kbd>
+                    <div id="search-results" class="hidden absolute left-0 top-full mt-2 z-30 w-full lg:w-[30rem] max-h-[70vh] overflow-y-auto rounded-2xl glass-card glass-static border border-white/15 shadow-2xl p-2" role="listbox"></div>
+                </div>
+
+                <button type="button" id="toc-toggle" class="lg:hidden mt-3 w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-obsidian-800/90 border border-white/10 text-sm font-semibold text-gray-200" aria-expanded="false" aria-controls="wiki-toc">
+                    <span data-i18n="toc_title">Содержание</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-ember-400"></i>
+                </button>
+
+                <nav id="wiki-toc" class="hidden lg:block mt-3 lg:mt-5" aria-label="Wiki">
+                        <p class="px-3 pt-4 pb-1 text-xs font-bold text-gray-500" data-i18n="toc_g1"></p>
+                        <a href="#w-quickstart" class="toc-link" data-toc="w-quickstart" data-i18n="toc_quick"></a>
+                        <a href="#w-menu" class="toc-link" data-toc="w-menu" data-i18n="toc_menu"></a>
+                        <p class="px-3 pt-4 pb-1 text-xs font-bold text-gray-500" data-i18n="toc_g2"></p>
+                        <a href="#w-levels" class="toc-link" data-toc="w-levels" data-i18n="toc_levels"></a>
+                        <a href="#w-shield" class="toc-link" data-toc="w-shield" data-i18n="toc_shield"></a>
+                        <a href="#w-team" class="toc-link" data-toc="w-team" data-i18n="toc_team"></a>
+                        <a href="#w-shop" class="toc-link" data-toc="w-shop" data-i18n="toc_shop"></a>
+                        <a href="#w-compass" class="toc-link" data-toc="w-compass" data-i18n="toc_compass"></a>
+                        <a href="#w-combat" class="toc-link" data-toc="w-combat" data-i18n="toc_combat"></a>
+                        <p class="px-3 pt-4 pb-1 text-xs font-bold text-gray-500" data-i18n="toc_g3"></p>
+                        <a href="#w-config" class="toc-link" data-toc="w-config" data-i18n="toc_config"></a>
+                        <a href="#w-lang" class="toc-link" data-toc="w-lang" data-i18n="toc_lang"></a>
+                        <a href="#w-compat" class="toc-link" data-toc="w-compat" data-i18n="toc_compat"></a>
+                        <a href="#w-faq" class="toc-link" data-toc="w-faq" data-i18n="toc_faq"></a>
+                        <a href="#w-changelog" class="toc-link" data-toc="w-changelog" data-i18n="toc_changelog"></a>
+                </nav>
+            </aside>
+
+            <div class="lg:col-span-9 wiki-prose min-w-0" id="wiki-content">
+                <article class="wiki-article" id="w-quickstart" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Начало</span><span class="en">Getting started</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Быстрый старт</span><span class="en">Quick start</span></h2>
+                    <div class="ru"><p>AuraCamp превращает любой поставленный костёр в лагерь. Четыре шага, и командная база готова.</p>
+<ol>
+<li>Поставьте костёр или костёр душ и зажгите его. Аура работает, только пока огонь горит.</li>
+<li>Встаньте в радиусе костра и нажмите <strong>Shift + ПКМ</strong> по нему: откроется меню лагеря.</li>
+<li>Улучшайте лагерь. Уровень 2 стоит 16 медных слитков, уровень 3 стоит 16 осколков аметиста (цены меняются в <code>config.yml</code>).</li>
+<li>Пригласите друзей командой <code>/cp team add &lt;ник&gt;</code>. Друг вводит <code>/cp accept</code> и попадает в команду.</li>
+</ol></div><div class="en"><p>AuraCamp turns any placed campfire into a camp. Four steps and your team base is ready.</p>
+<ol>
+<li>Place a campfire or a soul campfire and light it. The aura only works while the fire is burning.</li>
+<li>Stand within the radius and <strong>Shift + Right click</strong> the campfire to open the camp menu.</li>
+<li>Upgrade the camp. Level 2 costs 16 copper ingots, level 3 costs 16 amethyst shards (prices are configurable in <code>config.yml</code>).</li>
+<li>Invite friends with <code>/cp team add &lt;name&gt;</code>. They type <code>/cp accept</code> and join your team.</li>
+</ol></div><div class="callout tip"><div class="ru"><p>Чтобы поставленные костры становились лагерями, нужно право <code>auracamp.create</code> (по умолчанию есть у всех). На игрока приходится до 5 лагерей, в одном чанке до 2. Лишний костёр ставится как обычный, и плагин сообщает об этом.</p></div><div class="en"><p>To turn placed campfires into camps a player needs <code>auracamp.create</code> (everyone has it by default). Each player can have up to 5 camps, and a chunk holds up to 2. An extra campfire is placed as a normal one and the plugin tells you so.</p></div></div>
+                </article>
+                <article class="wiki-article" id="w-menu" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Начало</span><span class="en">Getting started</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Меню лагеря</span><span class="en">Camp menu</span></h2>
+                    <div class="ru"><p>Меню открывается по <strong>Shift + ПКМ</strong> на костре. Его видят участники команды и администраторы (<code>auracamp.admin</code>). Чужие игроки меню не открывают.</p></div><div class="en"><p>The menu opens with <strong>Shift + Right click</strong> on the campfire. Team members and admins (<code>auracamp.admin</code>) can open it. Other players cannot.</p></div><div class="table-wrap"><table class="wiki-table"><thead><tr><th><span class="ru">Кнопка</span><span class="en">Button</span></th><th><span class="ru">Что делает</span><span class="en">What it does</span></th><th><span class="ru">Кто может</span><span class="en">Who can use it</span></th></tr></thead><tbody><tr><td><span class="ru">Улучшение</span><span class="en">Upgrade</span></td><td><span class="ru">Повышает уровень лагеря за ресурсы (1 → 2 → 3).</span><span class="en">Raises the camp level for resources (1 → 2 → 3).</span></td><td><span class="ru">Владелец, админы</span><span class="en">Owner, admins</span></td></tr><tr><td><span class="ru">Магазин</span><span class="en">Shop</span></td><td><span class="ru">На 3 уровне заменяет кнопку улучшения и открывает магазин.</span><span class="en">At level 3 replaces the upgrade button and opens the shop.</span></td><td><span class="ru">Владелец, админы</span><span class="en">Owner, admins</span></td></tr><tr><td><span class="ru">Щит</span><span class="en">Shield</span></td><td><span class="ru">Включает и выключает щит, показывает его прочность.</span><span class="en">Toggles the shield and shows its durability.</span></td><td><span class="ru">Владелец, админы</span><span class="en">Owner, admins</span></td></tr><tr><td><span class="ru">Компас (3 ур.)</span><span class="en">Compass (level 3)</span></td><td><span class="ru">Привязывает компас из основной руки к лагерю.</span><span class="en">Binds the compass from your main hand to the camp.</span></td><td><span class="ru">Все участники</span><span class="en">All members</span></td></tr></tbody></table></div><div class="callout info"><div class="ru"><p>Меню закрывается, если отойти от костра дальше 10 блоков (<code>gui.max-distance</code>). Ресурсы берутся только из основной части инвентаря (хотбар и 27 слотов), без брони и второй руки, и только обычные предметы без названия и метаданных. Чтобы участники тоже управляли лагерем, включите <code>team.members-can-manage</code>.</p></div><div class="en"><p>The menu closes if you move more than 10 blocks away (<code>gui.max-distance</code>). Resources are taken from the main inventory only (hotbar and 27 slots), never from armor or the off-hand, and only plain items without a custom name or metadata. To let members manage the camp too, enable <code>team.members-can-manage</code>.</p></div></div>
+                </article>
+                <article class="wiki-article" id="w-levels" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Механики</span><span class="en">Mechanics</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Уровни и ауры</span><span class="en">Levels and auras</span></h2>
+                    <div class="ru"><p>Каждый лагерь начинает с 1 уровня и прокачивается до 3. Чем выше уровень, тем больше радиус, быстрее лечение и больше мест в команде.</p></div><div class="en"><p>Every camp starts at level 1 and can be upgraded to level 3. A higher level means a bigger radius, faster healing and more team slots.</p></div><div class="table-wrap"><table class="wiki-table"><thead><tr><th><span class="ru">Уровень</span><span class="en">Level</span></th><th><span class="ru">Радиус</span><span class="en">Radius</span></th><th><span class="ru">Лечение</span><span class="en">Healing</span></th><th><span class="ru">Эффект</span><span class="en">Effect</span></th><th><span class="ru">Участники</span><span class="en">Members</span></th><th><span class="ru">Щит</span><span class="en">Shield</span></th><th><span class="ru">Цена</span><span class="en">Cost</span></th></tr></thead><tbody><tr><td><span class="ru">1 (пламя)</span><span class="en">1 (flame)</span></td><td>6</td><td><span class="ru">+1 HP / 4 с</span><span class="en">+1 HP / 4 s</span></td><td><span class="ru">Регенерация I</span><span class="en">Regeneration I</span></td><td>3</td><td><span class="ru">нет</span><span class="en">none</span></td><td><span class="ru">бесплатно</span><span class="en">free</span></td></tr><tr><td><span class="ru">2 (искры душ)</span><span class="en">2 (soul sparks)</span></td><td>12</td><td><span class="ru">+1,5 HP / 3 с</span><span class="en">+1.5 HP / 3 s</span></td><td><span class="ru">Регенерация II</span><span class="en">Regeneration II</span></td><td>5</td><td>3 HP</td><td><span class="ru">16 медных слитков</span><span class="en">16 copper ingots</span></td></tr><tr><td><span class="ru">3 (стержни Энда)</span><span class="en">3 (end rods)</span></td><td><span class="ru">18 (до 100)</span><span class="en">18 (up to 100)</span></td><td><span class="ru">+2 HP / 2 с</span><span class="en">+2 HP / 2 s</span></td><td><span class="ru">из магазина</span><span class="en">from the shop</span></td><td><span class="ru">8 (до 16)</span><span class="en">8 (up to 16)</span></td><td>5 HP</td><td><span class="ru">16 осколков аметиста</span><span class="en">16 amethyst shards</span></td></tr></tbody></table></div><div class="ru"><ul>
+<li><strong>Форма ауры.</strong> Радиус считается кубом: столько блоков во все стороны по X, Y и Z.</li>
+<li><strong>Огонь.</strong> Аура работает, только пока костёр горит. Потушили его: аура выключается до следующего розжига.</li>
+<li><strong>Кто лечится.</strong> Только владелец и участники команды. 1 HP это половина сердца.</li>
+<li><strong>Несколько лагерей.</strong> Если вы стоите в зоне нескольких своих лагерей, применяется самый высокий уровень.</li>
+<li><strong>Бой.</strong> Пока вы в бою с другими игроками, лечение и эффекты отключены.</li>
+</ul></div><div class="en"><ul>
+<li><strong>Aura shape.</strong> The radius is a cube: that many blocks in every direction on X, Y and Z.</li>
+<li><strong>Fire.</strong> The aura only works while the campfire is lit. Put it out and the aura stops until you light it again.</li>
+<li><strong>Who is healed.</strong> The owner and team members only. 1 HP is half a heart.</li>
+<li><strong>Several camps.</strong> If you stand in the zone of several of your camps, the highest level applies.</li>
+<li><strong>Combat.</strong> While you fight other players, healing and effects are disabled.</li>
+</ul></div>
+                </article>
+                <article class="wiki-article" id="w-shield" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Механики</span><span class="en">Mechanics</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Щит лагеря</span><span class="en">Camp shield</span></h2>
+                    <div class="ru"><p>Щит защищает огонь костра от врагов. Пока щит включён и у него есть прочность, чужие игроки не могут взаимодействовать с костром.</p>
+<ul>
+<li><strong>Прочность:</strong> 0 / 3 / 5 HP на уровнях 1 / 2 / 3. На 1 уровне щита нет.</li>
+<li><strong>Как пробить.</strong> Правый клик лопатой или ведром воды по костру снимает 1 HP. У одного игрока пауза 0,5 с между ударами (<code>shield.hit-cooldown-ms</code>). Любое другое взаимодействие чужака с костром при активном щите отменяется.</li>
+<li><strong>Восстановление.</strong> +1 HP раз в 60 секунд (<code>shield.regen-seconds</code>), пока щит включён и костёр горит. Значение 0 отключает восстановление.</li>
+<li><strong>Уведомление.</strong> Когда прочность падает до 0, все участники команды, которые онлайн, получают сообщение.</li>
+<li><strong>Другие способы потушить.</strong> Активный щит защищает и от взрывов, воды, текущей в костёр, раздатчика с ведром воды и брызг бутылки с водой рядом.</li>
+</ul></div><div class="en"><p>The shield protects the campfire's fire from enemies. While it is enabled and has durability, other players cannot interact with the campfire.</p>
+<ul>
+<li><strong>Durability:</strong> 0 / 3 / 5 HP at levels 1 / 2 / 3. Level 1 has no shield.</li>
+<li><strong>How to break it.</strong> Right click the campfire with a shovel or a water bucket to remove 1 HP. Each player has a 0.5 s pause between hits (<code>shield.hit-cooldown-ms</code>). Any other interaction by an outsider is cancelled while the shield is active.</li>
+<li><strong>Recovery.</strong> +1 HP every 60 seconds (<code>shield.regen-seconds</code>) while the shield is enabled and the fire is lit. Set it to 0 to disable recovery.</li>
+<li><strong>Alert.</strong> When durability drops to 0, every online team member gets a message.</li>
+<li><strong>Other ways to put the fire out.</strong> An active shield also protects against explosions, water flowing into the campfire, dispensers with water buckets and nearby splash water bottles.</li>
+</ul></div><div class="callout warn"><div class="ru"><p>Щит не мешает сломать сам блок костра. Если в конфиге <code>pvp.allow-extinguish-enemy-camp</code> выключен, щит нельзя повредить вообще.</p></div><div class="en"><p>The shield does not stop someone from breaking the campfire block. If <code>pvp.allow-extinguish-enemy-camp</code> is turned off, the shield cannot be damaged at all.</p></div></div>
+                </article>
+                <article class="wiki-article" id="w-team" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Механики</span><span class="en">Mechanics</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Команда лагеря</span><span class="en">Camp team</span></h2>
+                    <div class="ru"><p>Все команды работают, если вы смотрите на костёр или стоите не дальше 5 блоков от него.</p></div><div class="en"><p>All team commands work when you look at the campfire or stand within 5 blocks of it.</p></div><div class="table-wrap"><table class="wiki-table"><thead><tr><th><span class="ru">Действие</span><span class="en">Action</span></th><th><span class="ru">Команда</span><span class="en">Command</span></th><th><span class="ru">Подробности</span><span class="en">Details</span></th></tr></thead><tbody><tr><td><span class="ru">Пригласить</span><span class="en">Invite</span></td><td><code>/cp team add &lt;ник&gt;</code></td><td><span class="ru">Игрок должен быть онлайн и виден вам. Приглашение действует 60 секунд (<code>team.invite-expire-seconds</code>). У игрока одно активное приглашение, чужое не затирается.</span><span class="en">The player must be online and visible to you. The invitation lasts 60 seconds (<code>team.invite-expire-seconds</code>). A player has one active invitation and it is never overwritten.</span></td></tr><tr><td><span class="ru">Принять / отклонить</span><span class="en">Accept / decline</span></td><td><code>/cp accept</code> / <code>/cp deny</code></td><td><span class="ru">Приглашение привязано к конкретному лагерю, а не к координатам.</span><span class="en">An invitation belongs to a specific camp, not to coordinates.</span></td></tr><tr><td><span class="ru">Удалить</span><span class="en">Remove</span></td><td><code>/cp team remove &lt;ник&gt;</code></td><td><span class="ru">Работает и для игроков не в сети. Владельца удалить нельзя.</span><span class="en">Works for offline players too. The owner cannot be removed.</span></td></tr><tr><td><span class="ru">Выйти</span><span class="en">Leave</span></td><td><code>/cp team leave</code></td><td><span class="ru">Владелец покинуть свой лагерь не может.</span><span class="en">The owner cannot leave their own camp.</span></td></tr><tr><td><span class="ru">Список</span><span class="en">List</span></td><td><code>/cp team list</code></td><td><span class="ru">Доступен участникам команды и администраторам.</span><span class="en">Available to team members and admins.</span></td></tr></tbody></table></div><div class="ru"><p>Размер команды зависит от уровня: 3 / 5 / 8 участников. Магазин расширяет лимит до 12 и 16.</p></div><div class="en"><p>Team size depends on the level: 3 / 5 / 8 members. The shop raises the limit to 12 and 16.</p></div>
+                </article>
+                <article class="wiki-article" id="w-shop" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Механики</span><span class="en">Mechanics</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Магазин (3 уровень)</span><span class="en">Shop (level 3)</span></h2>
+                    <div class="ru"><p>Магазин открывается на 3 уровне. Валюта по умолчанию: алмаз (<code>shop.currency</code>). Купить улучшение может владелец или администратор.</p></div><div class="en"><p>The shop unlocks at level 3. The default currency is the diamond (<code>shop.currency</code>). The owner or an admin can buy upgrades.</p></div><div class="table-wrap"><table class="wiki-table"><thead><tr><th><span class="ru">Улучшение</span><span class="en">Upgrade</span></th><th><span class="ru">Цена</span><span class="en">Price</span></th><th><span class="ru">Что делает</span><span class="en">What it does</span></th></tr></thead><tbody><tr><td><span class="ru">Регенерация</span><span class="en">Regeneration</span></td><td>5</td><td><span class="ru">Эффект «Регенерация» для участников в ауре.</span><span class="en">Regeneration effect for members inside the aura.</span></td></tr><tr><td><span class="ru">Огнестойкость</span><span class="en">Fire resistance</span></td><td>8</td><td><span class="ru">Эффект «Огнестойкость» для участников в ауре.</span><span class="en">Fire Resistance effect for members inside the aura.</span></td></tr><tr><td><span class="ru">Защита от мобов</span><span class="en">Anti-mob aggro</span></td><td>25</td><td><span class="ru">Враждебные мобы перестают выбирать участников целью. Ответная агрессия на ваш удар остаётся.</span><span class="en">Hostile mobs stop targeting members. Retaliation after you hit a mob still works.</span></td></tr><tr><td><span class="ru">Полный иммунитет</span><span class="en">Full immunity</span></td><td>64</td><td><span class="ru">Урон от мобов и игроков отменяется, пока вы не в бою с другими игроками. Напавший на защищённого игрока получает боевую метку.</span><span class="en">Damage from mobs and players is cancelled while you are not in combat with other players. Whoever attacks a protected player gets a combat tag.</span></td></tr><tr><td><span class="ru">Радиус</span><span class="en">Radius</span></td><td>16 / 32 / 64</td><td><span class="ru">Три ступени: 24 / 42 / 100 блоков.</span><span class="en">Three tiers: 24 / 42 / 100 blocks.</span></td></tr><tr><td><span class="ru">Места в команде</span><span class="en">Team slots</span></td><td>50 / 100</td><td><span class="ru">Две ступени: 12 / 16 участников.</span><span class="en">Two tiers: 12 / 16 members.</span></td></tr></tbody></table></div><div class="callout info"><div class="ru"><p>Купленные эффекты и защиты можно включать и выключать кликом в любой момент. Все они действуют только когда костёр горит, а вы состоите в команде и стоите в радиусе.</p></div><div class="en"><p>Purchased effects and protections can be toggled with a click at any time. All of them only work while the campfire is lit and you are a team member standing inside the radius.</p></div></div>
+                </article>
+                <article class="wiki-article" id="w-compass" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Механики</span><span class="en">Mechanics</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Компас возврата</span><span class="en">Waypoint compass</span></h2>
+                    <div class="ru"><ol>
+<li>Прокачайте лагерь до 3 уровня.</li>
+<li>Возьмите обычный компас в основную руку, откройте меню (<strong>Shift + ПКМ</strong>) и нажмите кнопку компаса. Привязывается ровно один компас, даже если в руке стопка.</li>
+<li>Нажмите <strong>ПКМ</strong> компасом, не приседая (в воздух или по любому блоку, кроме костра): вы телепортируетесь к лагерю.</li>
+</ol>
+<p>Перед телепортом плагин проверяет, что лагерь существует, вы всё ещё в команде, перезарядка закончилась (30 секунд, <code>compass.cooldown-seconds</code>) и вы не в бою. Нужный чанк подгружается автоматически. Приземляетесь над костром (до 3 блоков вверх); если места нет, телепорт отменяется.</p></div><div class="en"><ol>
+<li>Upgrade the camp to level 3.</li>
+<li>Hold a normal compass in your main hand, open the menu (<strong>Shift + Right click</strong>) and click the compass button. Exactly one compass is bound, even if you hold a stack.</li>
+<li><strong>Right click</strong> with the compass without sneaking (in the air or on any block except the campfire) to teleport to the camp.</li>
+</ol>
+<p>Before teleporting the plugin checks that the camp exists, you are still on the team, the cooldown is over (30 seconds, <code>compass.cooldown-seconds</code>) and you are not in combat. The target chunk is loaded automatically. You land above the campfire (up to 3 blocks up); if there is no room, the teleport is cancelled.</p></div><div class="callout tip"><div class="ru"><p>Компас, привязанный к лагерю, из команды которого вас удалили, перестаёт работать.</p></div><div class="en"><p>A compass bound to a camp whose team you were removed from stops working.</p></div></div>
+                </article>
+                <article class="wiki-article" id="w-combat" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Механики</span><span class="en">Mechanics</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Бой и PvP</span><span class="en">Combat and PvP</span></h2>
+                    <div class="ru"><p>Когда игрок наносит урон другому игроку, оба получают боевую метку на 15 секунд (<code>pvp.combat-tag-seconds</code>). Стрелы и трезубцы считаются, урон от мобов метку не ставит. Метка снимается при смерти.</p>
+<ul>
+<li>Лечение и эффекты ауры отключены (сообщение приходит раз в 5 секунд).</li>
+<li>Телепорт по компасу заблокирован.</li>
+<li>Полный иммунитет приостанавливается.</li>
+</ul>
+<p>Метку не ставят брызги зелий, TNT и огонь. Обе блокировки отключаются в конфиге: <code>pvp.disable-healing-in-combat</code> и <code>pvp.disable-teleport-in-combat</code>.</p></div><div class="en"><p>When a player damages another player, both get a combat tag for 15 seconds (<code>pvp.combat-tag-seconds</code>). Arrows and tridents count, damage from mobs does not set the tag. The tag is removed on death.</p>
+<ul>
+<li>Healing and aura effects are disabled (the message appears every 5 seconds).</li>
+<li>Compass teleport is blocked.</li>
+<li>Full immunity is suspended.</li>
+</ul>
+<p>Splash potions, TNT and fire do not set the tag. Both blocks can be turned off in the config: <code>pvp.disable-healing-in-combat</code> and <code>pvp.disable-teleport-in-combat</code>.</p></div>
+                </article>
+                <article class="wiki-article" id="w-config" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Справочник</span><span class="en">Reference</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Конфигурация</span><span class="en">Configuration</span></h2>
+                    <div class="ru"><p>Файл <code>plugins/AuraCamp/config.yml</code> создаётся при первом запуске. После правок выполните <code>/cp reload</code>. Неверные значения заменяются безопасными, а в консоль приходит предупреждение.</p></div><div class="en"><p>The file <code>plugins/AuraCamp/config.yml</code> is created on first start. After editing, run <code>/cp reload</code>. Invalid values are replaced with safe ones and a warning is printed to the console.</p></div><div class="table-wrap"><table class="wiki-table"><thead><tr><th><span class="ru">Ключ</span><span class="en">Key</span></th><th><span class="ru">По умолчанию</span><span class="en">Default</span></th><th><span class="ru">Описание</span><span class="en">Description</span></th></tr></thead><tbody><tr><td><code>language</code></td><td><code>"en_US"</code></td><td><span class="ru">Язык сообщений: <code>en_US</code> или <code>ru_RU</code>, либо ваш файл в <code>locales/</code>.</span><span class="en">Message language: <code>en_US</code> or <code>ru_RU</code>, or your own file in <code>locales/</code>.</span></td></tr><tr><td><code>startup-banner</code></td><td><code>true</code></td><td><span class="ru">Баннер в консоли при запуске.</span><span class="en">Startup banner in the console.</span></td></tr><tr><td><code>message-output</code></td><td><code>"BOTH"</code></td><td><span class="ru">Куда идут предупреждения: <code>CHAT</code>, <code>ACTIONBAR</code> или <code>BOTH</code>.</span><span class="en">Where alerts go: <code>CHAT</code>, <code>ACTIONBAR</code> or <code>BOTH</code>.</span></td></tr><tr><td><code>limits.max-camps-per-player</code></td><td><code>5</code></td><td><span class="ru">Лагерей на игрока (считаются в загруженных чанках).</span><span class="en">Camps per player (counted in loaded chunks).</span></td></tr><tr><td><code>limits.max-camps-per-chunk</code></td><td><code>2</code></td><td><span class="ru">Лагерей в одном чанке (точный лимит).</span><span class="en">Camps per chunk (exact limit).</span></td></tr><tr><td><code>pvp.combat-tag-seconds</code></td><td><code>15</code></td><td><span class="ru">Длительность боевой метки, 0 отключает.</span><span class="en">Combat tag duration, 0 disables it.</span></td></tr><tr><td><code>pvp.disable-healing-in-combat</code></td><td><code>true</code></td><td><span class="ru">Отключать лечение и эффекты в бою.</span><span class="en">Disable healing and effects in combat.</span></td></tr><tr><td><code>pvp.disable-teleport-in-combat</code></td><td><code>true</code></td><td><span class="ru">Блокировать телепорт по компасу в бою.</span><span class="en">Block compass teleport in combat.</span></td></tr><tr><td><code>pvp.allow-extinguish-enemy-camp</code></td><td><code>true</code></td><td><span class="ru">Разрешить врагам бить по щиту.</span><span class="en">Allow enemies to damage the shield.</span></td></tr><tr><td><code>shield.regen-seconds</code></td><td><code>60</code></td><td><span class="ru">Секунд на восстановление 1 HP щита, 0 отключает.</span><span class="en">Seconds to regenerate 1 shield HP, 0 disables it.</span></td></tr><tr><td><code>shield.hit-cooldown-ms</code></td><td><code>500</code></td><td><span class="ru">Пауза между ударами одного игрока по щиту.</span><span class="en">Pause between one player's hits on the shield.</span></td></tr><tr><td><code>team.invite-expire-seconds</code></td><td><code>60</code></td><td><span class="ru">Срок жизни приглашения.</span><span class="en">Invitation lifetime.</span></td></tr><tr><td><code>team.members-can-manage</code></td><td><code>false</code></td><td><span class="ru">Разрешить участникам улучшения, магазин и щит.</span><span class="en">Let members use upgrades, the shop and the shield.</span></td></tr><tr><td><code>compass.cooldown-seconds</code></td><td><code>30</code></td><td><span class="ru">Перезарядка телепорта по компасу.</span><span class="en">Compass teleport cooldown.</span></td></tr><tr><td><code>gui.max-distance</code></td><td><code>10</code></td><td><span class="ru">Максимальная дистанция до костра при открытом меню.</span><span class="en">Max distance to the campfire while the menu is open.</span></td></tr><tr><td><code>levels.N.radius</code></td><td><code>6 / 12 / 18</code></td><td><span class="ru">Радиус ауры уровня N.</span><span class="en">Aura radius of level N.</span></td></tr><tr><td><code>levels.N.heal-amount</code></td><td><code>1 / 1.5 / 2</code></td><td><span class="ru">Лечение за тик, в HP.</span><span class="en">Healing per pulse, in HP.</span></td></tr><tr><td><code>levels.N.heal-interval-seconds</code></td><td><code>4 / 3 / 2</code></td><td><span class="ru">Пауза между лечениями.</span><span class="en">Pause between heals.</span></td></tr><tr><td><code>levels.N.max-members</code></td><td><code>3 / 5 / 8</code></td><td><span class="ru">Размер команды.</span><span class="en">Team size.</span></td></tr><tr><td><code>levels.N.shield-hp</code></td><td><code>0 / 3 / 5</code></td><td><span class="ru">Прочность щита.</span><span class="en">Shield durability.</span></td></tr><tr><td><code>levels.N.effect / effect-amplifier</code></td><td><code>REGENERATION 0 / 1</code></td><td><span class="ru">Эффект ауры (на 3 уровне пусто).</span><span class="en">Aura effect (empty at level 3).</span></td></tr><tr><td><code>levels.N.upgrade-cost</code></td><td><code>—</code></td><td><span class="ru">Предмет и количество для достижения уровня 2 и 3.</span><span class="en">Item and amount needed to reach levels 2 and 3.</span></td></tr><tr><td><code>shop.currency</code></td><td><code>DIAMOND</code></td><td><span class="ru">Валюта магазина.</span><span class="en">Shop currency.</span></td></tr><tr><td><code>shop.effects.*</code></td><td><code>5 / 8</code></td><td><span class="ru">Цена и усиление регенерации и огнестойкости.</span><span class="en">Price and amplifier of regeneration and fire resistance.</span></td></tr><tr><td><code>shop.protections.*</code></td><td><code>25 / 64</code></td><td><span class="ru">Цены защиты от мобов и полного иммунитета.</span><span class="en">Prices of anti-mob aggro and full immunity.</span></td></tr><tr><td><code>shop.radius-upgrades.tier-N</code></td><td><code>16 / 32 / 64</code></td><td><span class="ru">Цена и радиус ступеней: 24 / 42 / 100.</span><span class="en">Price and radius of tiers: 24 / 42 / 100.</span></td></tr><tr><td><code>shop.member-upgrades.tier-N</code></td><td><code>50 / 100</code></td><td><span class="ru">Цена и лимит участников: 12 / 16.</span><span class="en">Price and member limit: 12 / 16.</span></td></tr></tbody></table></div>
+                </article>
+                <article class="wiki-article" id="w-lang" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Справочник</span><span class="en">Reference</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Языки и сообщения</span><span class="en">Languages and messages</span></h2>
+                    <div class="ru"><p>Встроены <code>en_US</code> и <code>ru_RU</code>. Чтобы добавить свой язык, создайте файл <code>plugins/AuraCamp/locales/xx_YY.yml</code> (например, <code>de_DE.yml</code>) и укажите его в <code>language</code>. Если в вашем файле нет какого-то ключа, плагин покажет встроенный текст.</p>
+<p>В сообщениях работают теги <code>&lt;red&gt;</code>, <code>&lt;#ff8800&gt;</code>, <code>&lt;gradient:#ff8800:#ffcc00&gt;</code>, <code>&lt;bold&gt;</code>, <code>&lt;italic&gt;</code>, <code>&lt;underlined&gt;</code>, <code>&lt;strikethrough&gt;</code>, <code>&lt;obfuscated&gt;</code>, <code>&lt;reset&gt;</code>, а также старые коды <code>&amp;a</code>, <code>&amp;l</code>. Подстановки пишутся как <code>%player%</code> и <code>%max%</code>; ники и числа всегда подставляются как обычный текст.</p></div><div class="en"><p><code>en_US</code> and <code>ru_RU</code> are built in. To add your own language, create <code>plugins/AuraCamp/locales/xx_YY.yml</code> (for example <code>de_DE.yml</code>) and set it in <code>language</code>. If your file lacks a key, the plugin shows the built-in text.</p>
+<p>Messages support the tags <code>&lt;red&gt;</code>, <code>&lt;#ff8800&gt;</code>, <code>&lt;gradient:#ff8800:#ffcc00&gt;</code>, <code>&lt;bold&gt;</code>, <code>&lt;italic&gt;</code>, <code>&lt;underlined&gt;</code>, <code>&lt;strikethrough&gt;</code>, <code>&lt;obfuscated&gt;</code>, <code>&lt;reset&gt;</code>, as well as the old <code>&amp;a</code> and <code>&amp;l</code> codes. Placeholders look like <code>%player%</code> and <code>%max%</code>; names and numbers are always inserted as plain text.</p></div><div class="code-block"><pre>team:
+  invite-received: &quot;&lt;yellow&gt;&lt;white&gt;%owner%&lt;/white&gt; invited you to a camp! Type &lt;green&gt;/cp accept&lt;/green&gt;&lt;/yellow&gt;&quot;
+shop-purchased: &quot;&lt;gradient:#ff8800:#ffcc00&gt;Purchased %item%!&lt;/gradient&gt;&quot;</pre></div>
+                </article>
+                <article class="wiki-article" id="w-compat" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Справочник</span><span class="en">Reference</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Совместимость</span><span class="en">Compatibility</span></h2>
+                    <div class="ru"><p>Один jar работает на Minecraft 1.21–26.x с Java 21 и новее. Подходящий адаптер выбирается при запуске, его название видно в баннере консоли в строке <code>Adapter</code>.</p></div><div class="en"><p>One jar runs on Minecraft 1.21–26.x with Java 21 or newer. The matching adapter is chosen at startup and shown on the <code>Adapter</code> line of the console banner.</p></div><div class="table-wrap"><table class="wiki-table"><thead><tr><th><span class="ru">Ядро</span><span class="en">Server</span></th><th><span class="ru">Статус</span><span class="en">Status</span></th></tr></thead><tbody><tr><td><span class="ru">Paper, Purpur, Pufferfish, Leaf и другие форки Paper</span><span class="en">Paper, Purpur, Pufferfish, Leaf and other Paper forks</span></td><td><span class="ru">Адаптер Paper</span><span class="en">Paper adapter</span></td></tr><tr><td>Folia</td><td><span class="ru">Адаптер Paper, региональные планировщики</span><span class="en">Paper adapter, regional schedulers</span></td></tr><tr><td>Spigot</td><td><span class="ru">Адаптер Spigot</span><span class="en">Spigot adapter</span></td></tr><tr><td><span class="ru">CraftBukkit без Spigot API</span><span class="en">CraftBukkit without Spigot API</span></td><td><span class="ru">По возможности: ActionBar заменяется сообщением в чат</span><span class="en">Best effort: the action bar falls back to chat</span></td></tr><tr><td><span class="ru">Гибриды (Mohist, Arclight и подобные)</span><span class="en">Hybrids (Mohist, Arclight and similar)</span></td><td><span class="ru">Не поддерживаются</span><span class="en">Not supported</span></td></tr></tbody></table></div><div class="callout warn"><div class="ru"><p>AuraCamp в стадии беты: плагин проверен не на всех сочетаниях ядер и версий. Если что-то не работает, создайте issue на GitHub и приложите название ядра, версию и лог консоли.</p></div><div class="en"><p>AuraCamp is in beta: it has not been verified on every combination of server software and version yet. If something does not work, open an issue on GitHub with your server software, version and console log.</p></div></div>
+                </article>
+                <article class="wiki-article" id="w-faq" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Справочник</span><span class="en">Reference</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Частые вопросы</span><span class="en">FAQ</span></h2>
+                    <details class="faq"><summary><span class="ru">Аура не лечит. Что проверить?</span><span class="en">The aura does not heal. What should I check?</span></summary><div class="faq-body"><div class="ru"><p>Костёр должен гореть, вы должны быть в команде и стоять в радиусе (куб, а не круг). Лечение отключено, пока вы в бою с игроками, и не работает при полном здоровье. На 3 уровне базового эффекта нет: купите регенерацию в магазине.</p></div><div class="en"><p>The campfire must be lit, you must be on the team and stand inside the radius (a cube, not a circle). Healing is off while you are in combat with players and does nothing at full health. Level 3 has no base effect: buy regeneration in the shop.</p></div></div></details><details class="faq"><summary><span class="ru">Меню не открывается.</span><span class="en">The menu does not open.</span></summary><div class="faq-body"><div class="ru"><p>Нажмите Shift + ПКМ именно по блоку костра. Меню открывают только участники команды и администраторы. Если приват-плагин запретил клик по блоку, меню тоже не откроется.</p></div><div class="en"><p>Shift + Right click the campfire block itself. Only team members and admins can open the menu. If a protection plugin denied the block interaction, the menu will not open either.</p></div></div></details><details class="faq"><summary><span class="ru">Костёр поставился обычным, без лагеря.</span><span class="en">The campfire was placed as a normal one.</span></summary><div class="faq-body"><div class="ru"><p>Вы достигли лимита лагерей на игрока или на чанк, либо у вас нет права <code>auracamp.create</code>. Плагин сообщает причину в чате.</p></div><div class="en"><p>You reached the camp limit per player or per chunk, or you lack the <code>auracamp.create</code> permission. The plugin tells you the reason in chat.</p></div></div></details><details class="faq"><summary><span class="ru">Компас не телепортирует.</span><span class="en">The compass does not teleport.</span></summary><div class="faq-body"><div class="ru"><p>Проверьте перезарядку (30 секунд), боевую метку, что вас не удалили из команды и что лагерь не разрушен. Не приседайте при клике и не нажимайте по самому костру.</p></div><div class="en"><p>Check the cooldown (30 seconds), the combat tag, that you were not removed from the team and that the camp still exists. Do not sneak when clicking and do not click the campfire itself.</p></div></div></details><details class="faq"><summary><span class="ru">Нужна ли база данных?</span><span class="en">Do I need a database?</span></summary><div class="faq-body"><div class="ru"><p>Нет. Все данные лагеря хранятся в самом блоке костра (PersistentDataContainer) и восстанавливаются при загрузке чанка. Скопировав или перенеся мир, вы сохраняете и лагеря.</p></div><div class="en"><p>No. All camp data is stored in the campfire block itself (PersistentDataContainer) and restored when the chunk loads. Copy or move the world and the camps come with it.</p></div></div></details><details class="faq"><summary><span class="ru">Работает ли плагин с приватами (WorldGuard и др.)?</span><span class="en">Does it work with claim plugins (WorldGuard etc.)?</span></summary><div class="faq-body"><div class="ru"><p>Плагин учитывает отменённые другими плагинами события: в запрещённых зонах костры не становятся лагерями, а клики по ним не открывают меню.</p></div><div class="en"><p>The plugin respects events cancelled by other plugins: in denied areas campfires do not become camps and clicks on them do not open the menu.</p></div></div></details><details class="faq"><summary><span class="ru">Как обновиться с предыдущей версии?</span><span class="en">How do I update from an earlier version?</span></summary><div class="faq-body"><div class="ru"><p>Замените jar. Старые <code>config.yml</code> и файлы в <code>locales/</code> лучше удалить или слить с новыми: ключи переименованы и добавлены. Существующие лагеря продолжат работать.</p></div><div class="en"><p>Replace the jar. It is best to delete or merge your old <code>config.yml</code> and the files in <code>locales/</code>: keys were renamed and added. Existing camps keep working.</p></div></div></details>
+                </article>
+                <article class="wiki-article" id="w-changelog" data-search>
+                    <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2"><span class="ru">Справочник</span><span class="en">Reference</span></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"><span class="ru">Список изменений</span><span class="en">Changelog</span></h2>
+                    <div id="changelog-list" class="mt-5 space-y-4"><p class="text-sm text-gray-500" data-i18n="cl_loading">Загружаем список релизов…</p></div><p class="mt-5"><a href="https://github.com/MrKronick/AuraCamp/releases" target="_blank" rel="noopener" class="text-ember-400 hover:text-ember-300 text-sm font-semibold inline-flex items-center gap-2"><i class="fa-brands fa-github"></i><span data-i18n="cl_all">Все релизы на GitHub</span></a></p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="install" class="py-20 sm:py-28 bg-obsidian-900/60 border-y border-white/5">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-14 reveal">
             <span class="text-xs font-mono uppercase tracking-widest text-ember-400 block mb-2" data-i18n="inst_eyebrow">Быстрый старт</span>
             <h2 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="inst_title">Установка за 1 минуту</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div class="glass-card rounded-3xl p-7 relative reveal">
                 <div class="w-10 h-10 rounded-xl bg-ember-500 text-white font-black flex items-center justify-center mb-5 shadow-lg shadow-ember-500/30">1</div>
                 <h3 class="text-lg font-bold text-white mb-2" data-i18n="step1_title">Скачайте плагин</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="step1_desc">Загрузите актуальный файл <code class="text-ember-400 font-mono text-xs">AuraCamp-0.0.1-BETA.jar</code> с нашего GitHub Releases.</p>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="step1_desc">Загрузите актуальный файл <code class="text-ember-400 font-mono text-xs">AuraCamp-&lt;версия&gt;.jar</code> с нашего GitHub Releases.</p>
             </div>
 
             <div class="glass-card rounded-3xl p-7 relative reveal">
                 <div class="w-10 h-10 rounded-xl bg-soul-400 text-obsidian-950 font-black flex items-center justify-center mb-5 shadow-lg shadow-soul-400/30">2</div>
                 <h3 class="text-lg font-bold text-white mb-2" data-i18n="step2_title">Загрузите на сервер</h3>
-                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="step2_desc">Поместите <code class="text-soul-400 font-mono text-xs">.jar</code> файл в папку <code class="text-soul-400 font-mono text-xs">/plugins</code> вашего сервера Paper или Purpur 1.21+.</p>
+                <p class="text-gray-400 text-sm leading-relaxed" data-i18n="step2_desc">Поместите <code class="text-soul-400 font-mono text-xs">.jar</code> файл в папку <code class="text-soul-400 font-mono text-xs">/plugins</code> вашего сервера Paper, Purpur, Folia или Spigot 1.21+.</p>
             </div>
 
             <div class="glass-card rounded-3xl p-7 relative reveal">
@@ -502,27 +748,40 @@
             </div>
         </div>
 
-        <!-- Final Download Banner -->
-        <div class="glass-card rounded-3xl p-8 sm:p-12 border border-ember-500/40 relative overflow-hidden text-center glow-ember reveal">
+        <div class="flex flex-wrap justify-center gap-2.5 mb-14 reveal">
+            <span class="px-3.5 py-1.5 rounded-full bg-obsidian-800/90 border border-white/10 text-xs sm:text-sm text-gray-300 flex items-center gap-2"><i class="fa-brands fa-java text-ember-400"></i> <span data-i18n="req_java">Java 21 или новее</span></span>
+            <span class="px-3.5 py-1.5 rounded-full bg-obsidian-800/90 border border-white/10 text-xs sm:text-sm text-gray-300 flex items-center gap-2"><i class="fa-solid fa-cube text-soul-400"></i> <span data-i18n="req_mc">Minecraft 1.21 — 26.x</span></span>
+            <span class="px-3.5 py-1.5 rounded-full bg-obsidian-800/90 border border-white/10 text-xs sm:text-sm text-gray-300 flex items-center gap-2"><i class="fa-solid fa-plug-circle-xmark text-emerald-400"></i> <span data-i18n="req_deps">Другие плагины не нужны</span></span>
+        </div>
+
+        <div class="glass-card glass-static rounded-3xl p-8 sm:p-12 border border-ember-500/40 relative overflow-hidden text-center glow-ember reveal">
             <div class="absolute inset-0 bg-gradient-to-r from-ember-500/10 via-transparent to-amber-500/10 pointer-events-none"></div>
             <div class="relative z-10">
-                <span class="inline-block px-3.5 py-1 rounded-full bg-ember-500/20 text-ember-400 font-mono text-xs font-bold mb-4">
-                    Minecraft Paper / Purpur 1.21 — 1.21.4+
+                <span class="inline-block px-3.5 py-1 rounded-full bg-ember-500/20 text-ember-400 font-mono text-xs font-bold mb-4" data-i18n="cta_pill">
+                    Paper • Purpur • Folia • Spigot — 1.21 — 26.x
                 </span>
                 <h3 class="text-2xl sm:text-4xl font-black text-white mb-4" data-i18n="cta_title">Готовы прокачать выживание на сервере?</h3>
                 <p class="text-gray-300 max-w-xl mx-auto mb-8 text-sm sm:text-base" data-i18n="cta_desc">Скачайте бета-версию AuraCamp прямо сейчас и протестируйте новую систему командных лагерей.</p>
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="https://github.com/MrKronick/AuraCamp/releases/download/V0.0.1/AuraCamp-0.0.1-BETA.jar" 
-                       class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-ember-500 to-amber-500 hover:from-ember-400 hover:to-amber-400 text-white font-extrabold text-base shadow-xl shadow-ember-500/30 hover:scale-105 transition-all flex items-center justify-center gap-3">
+                    <a href="https://github.com/MrKronick/AuraCamp/releases/latest"
+                       class="js-download w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-ember-500 to-amber-500 hover:from-ember-400 hover:to-amber-400 text-white font-extrabold text-base shadow-xl shadow-ember-500/30 hover:scale-105 transition-all flex items-center justify-center gap-3">
                         <i class="fa-solid fa-download"></i>
-                        <span data-i18n="cta_btn">Скачать AuraCamp-0.0.1-BETA.jar</span>
+                        <span data-i18n="cta_btn">Скачать последнюю версию</span>
+                    </a>
+                    <a href="https://github.com/MrKronick/AuraCamp/releases" target="_blank" rel="noopener"
+                       class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-obsidian-800/90 hover:bg-obsidian-700 border border-white/15 text-gray-100 font-bold text-base transition-all flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span data-i18n="cta_older">Прошлые версии</span>
                     </a>
                 </div>
+                <p id="cta-release-meta" class="mt-5 text-xs sm:text-sm text-gray-400 min-h-[1.25rem]"></p>
             </div>
         </div>
+      </div>
     </section>
 
-    <!-- Footer -->
+    </main>
+
     <footer class="bg-obsidian-950 border-t border-white/10 py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div class="flex items-center gap-3">
@@ -530,150 +789,178 @@
                 <span class="text-xs text-gray-500">© 2026 MrKronick • License: GPL-3.0-only</span>
             </div>
             <div class="flex items-center gap-6 text-sm text-gray-400">
-                <a href="https://github.com/MrKronick/AuraCamp" target="_blank" class="hover:text-ember-400 transition-colors flex items-center gap-1.5">
+                <a href="https://github.com/MrKronick/AuraCamp" target="_blank" rel="noopener" class="hover:text-ember-400 transition-colors flex items-center gap-1.5">
                     <i class="fa-brands fa-github"></i> GitHub
                 </a>
-                <a href="https://github.com/MrKronick/AuraCamp/releases" target="_blank" class="hover:text-ember-400 transition-colors flex items-center gap-1.5">
+                <a href="https://github.com/MrKronick/AuraCamp/releases" target="_blank" rel="noopener" class="hover:text-ember-400 transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-tag"></i> Releases
+                </a>
+                <a href="https://github.com/MrKronick/AuraCamp/issues" target="_blank" rel="noopener" class="hover:text-ember-400 transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-bug"></i> <span data-i18n="foot_issues">Сообщить об ошибке</span>
                 </a>
             </div>
         </div>
     </footer>
 
-    <!-- Application Logic & Animations -->
-    <script>
-        // ==========================================
-        // 1. BILINGUAL DICTIONARY (RU / EN)
-        // ==========================================
-        let currentLang = 'ru';
 
+    <script>
+        const REPO = 'MrKronick/AuraCamp';
+        const RELEASES_API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=8';
+        const RELEASES_PAGE = 'https://github.com/' + REPO + '/releases';
+        const FALLBACK_VERSION = '0.1.0-BETA';
+        const CACHE_KEY = 'auracamp.releases.v1';
+        const CACHE_TTL = 30 * 60 * 1000;
+
+        const store = {
+            get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+            set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        };
+        const $ = (s, r = document) => r.querySelector(s);
+        const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        function el(tag, cls, text) {
+            const n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text !== undefined) n.textContent = text;
+            return n;
+        }
+
+        let currentLang = 'ru';
+        let activeTier = 1;
+        let releases = [];
+        let latest = null;
+        let loadState = 'loading';
+        let currentYamlTab = 'config';
+
+        /*I18N_START*/
         const i18n = {
             ru: {
-                nav_tiers: "Уровни и Магазин",
-                nav_features: "Механики",
-                nav_commands: "Команды и Конфиг",
-                nav_install: "Установка",
-                nav_download: "Скачать .JAR",
-                hero_badge: "Paper & Purpur 1.21+ • Без зависимостей • Хранение в PDC",
-                hero_title_1: "Преврати обычный костёр",
-                hero_title_2: "в сердце командной базы",
-                hero_subtitle: "3 уровня прокачки костра, лечащая аура для союзников, физический щит от тушения, алмазный магазин улучшений и умная защита в PvP — без баз данных и лишней нагрузки на сервер.",
-                hero_download_btn: "Скачать v0.0.1-BETA (.jar)",
-                hero_github_btn: "Исходный код",
-                stat_pdc: "Хранение в блоке (PDC)",
-                stat_tiers: "Прогрессия костра",
-                stat_radius: "Макс. радиус ауры",
-                stat_lang: "Встроенные локали",
-                tiers_eyebrow: "Интерактивный обзор",
-                tiers_title: "Эволюция костра и Магазин",
-                tiers_desc: "Нажмите на уровень ниже, чтобы посмотреть характеристики, ресурсы для улучшения и возможности 3-го уровня.",
-                tab_t1: "Уровень 1 • Обычный",
-                tab_t2: "Уровень 2 • Костёр душ",
-                tab_t3: "Уровень 3 • Мастер-база",
-                tab_shop: "Магазин (3 ур.)",
-                feat_eyebrow: "Архитектура и геймплей",
-                feat_title: "Продумано для выживания и SMP",
-                feat_desc: "Никаких лишних зависимостей и тормозов — только чистый Paper API и продуманные игровые механики.",
-                f1_title: "Переключаемый физический щит",
-                f1_desc: "Включайте и выключайте защиту костра от тушения врагами (лопатой или водой) в один клик через меню Shift + ПКМ.",
-                f2_title: "Интеграция с режимом боя (PvP)",
-                f2_desc: "Встроенный Combat-Tag автоматически отключает лечение от костра и телепортацию по компасу во время сражений с игроками.",
-                f3_title: "Компас возврата на базу",
-                f3_desc: "Привяжите обычный компас к костру 3-го уровня, чтобы мгновенно телепортироваться в свой лагерь из любой точки мира.",
-                f4_title: "Хранение в блоке (PDC)",
-                f4_desc: "Все уровни, участники команды и купленные улучшения сохраняются прямо в блок костра через PersistentDataContainer.",
-                f5_title: "Приватная команда лагеря",
-                f5_desc: "Лечение, баффы и защита от мобов работают только для владельца и участников, добавленных через /cp team.",
-                f6_title: "MiniMessage и ActionBar",
-                f6_desc: "Современные градиенты Kyori Adventure и гибкая настройка вывода уведомлений: в чат, в ActionBar или сразу в оба места.",
-                cmd_eyebrow: "Управление",
-                cmd_title: "Команды и права доступа",
-                cmd_desc: "Умное автодополнение (Tab-Complete) скрывает админ-команды от обычных игроков.",
-                cmd_add_desc: "Добавить друга в команду ближайшего костра (в радиусе 6 блоков).",
-                cmd_rem_desc: "Исключить участника из вашей базы.",
-                cmd_list_desc: "Показать список участников и занятые слоты костра.",
-                cmd_rel_desc: "Мгновенная перезагрузка конфигурации и файлов локализации.",
-                perm_player: "Игроки",
-                btn_copy: "Копировать",
-                inst_eyebrow: "Быстрый старт",
-                inst_title: "Установка за 1 минуту",
-                step1_title: "Скачайте плагин",
-                step1_desc: "Загрузите актуальный файл AuraCamp-0.0.1-BETA.jar с нашего GitHub Releases.",
-                step2_title: "Загрузите на сервер",
-                step2_desc: "Поместите .jar файл в папку /plugins вашего сервера Paper или Purpur 1.21+.",
-                step3_title: "Перезапустите сервер",
-                step3_desc: "Запустите сервер. Поставьте любой костёр и нажмите Shift + ПКМ, чтобы открыть меню управления!",
-                cta_title: "Готовы прокачать выживание на сервере?",
-                cta_desc: "Скачайте бета-версию AuraCamp прямо сейчас и протестируйте новую систему командных лагерей.",
-                cta_btn: "Скачать AuraCamp-0.0.1-BETA.jar"
+                page_title: 'AuraCamp — Плагин для Minecraft (Paper, Folia, Spigot 1.21+) | MrKronick',
+                meta_desc: 'AuraCamp — командные костры для Minecraft: 3 уровня, лечащая аура, щит от тушения, алмазный магазин и компас возврата на базу. Paper, Purpur, Folia, Spigot 1.21–26.x.',
+                skip: 'Перейти к содержимому',
+                nav_tiers: 'Уровни и Магазин', nav_features: 'Механики', nav_commands: 'Команды и Конфиг', nav_wiki: 'Вики', nav_install: 'Установка',
+                nav_download: 'Скачать .JAR', search_btn: 'Поиск', search_title: 'Поиск по вики ( / )',
+                dl_btn: 'Скачать v{v} (.jar)', dl_btn_x: 'Скачать последнюю версию',
+                hero_badge: 'Paper • Purpur • Folia • Spigot • Без зависимостей',
+                hero_title_1: 'Преврати обычный костёр', hero_title_2: 'в сердце командной базы',
+                hero_subtitle: '3 уровня прокачки костра, лечащая аура для союзников, щит от тушения, алмазный магазин улучшений и умная защита в PvP — без баз данных и лишней нагрузки на сервер.',
+                hero_github_btn: 'Исходный код',
+                stat_pdc_v: '0 БД', stat_pdc: 'Хранение в блоке (PDC)', stat_tiers_v: '3 Уровня', stat_tiers: 'Прогрессия костра',
+                stat_radius_v: 'до 100', stat_radius: 'Макс. радиус ауры (блоков)', stat_lang: 'Встроенные локали',
+                tiers_eyebrow: 'Интерактивный обзор', tiers_title: 'Эволюция костра и Магазин',
+                tiers_desc: 'Нажмите на уровень ниже, чтобы посмотреть характеристики, ресурсы для улучшения и возможности 3-го уровня.',
+                tab_t1: 'Уровень 1 • Обычный', tab_t2: 'Уровень 2 • Костёр душ', tab_t3: 'Уровень 3 • Мастер-база', tab_shop: 'Магазин (3 ур.)',
+                feat_eyebrow: 'Архитектура и геймплей', feat_title: 'Продумано для выживания и SMP',
+                feat_desc: 'Никаких лишних зависимостей и тормозов — только продуманные игровые механики, которые одинаково работают на разных ядрах.',
+                f1_title: 'Щит от тушения', f1_desc: 'Враги тушат костёр только лопатой или водой, и каждый удар снимает прочность щита. Щит сам восстанавливается, а команда получает уведомление, когда его пробили.',
+                f2_title: 'Интеграция с режимом боя (PvP)', f2_desc: 'Встроенный Combat-Tag (стрелы тоже считаются) отключает лечение от костра и телепортацию по компасу во время сражений с игроками.',
+                f3_title: 'Компас возврата на базу', f3_desc: 'Привяжите обычный компас к костру 3-го уровня и возвращайтесь в лагерь из любой точки мира: с перезарядкой, проверкой боя и безопасной точкой приземления.',
+                f4_title: 'Хранение в блоке (PDC)', f4_desc: 'Уровни, участники команды и купленные улучшения хранятся прямо в блоке костра и восстанавливаются после перезапуска сервера.',
+                f5_title: 'Приватная команда лагеря', f5_desc: 'Лечение, баффы и защита работают только для владельца и участников. Приглашения через <code class="text-ember-400 font-mono text-xs">/cp team add</code> истекают, а выйти можно командой <code class="text-ember-400 font-mono text-xs">/cp team leave</code>.',
+                f6_title: 'Цвета, HEX и градиенты', f6_desc: 'Сообщения поддерживают теги вроде <code class="text-ember-400 font-mono text-xs">&lt;red&gt;</code>, <code class="text-ember-400 font-mono text-xs">&lt;#ff8800&gt;</code> и <code class="text-ember-400 font-mono text-xs">&lt;gradient&gt;</code>. Вывод настраивается: чат, ActionBar или оба сразу.',
+                f7_title: 'Один jar для разных ядер', f7_desc: 'Paper, Purpur, Folia и Spigot, Minecraft 1.21–26.x. Подходящий адаптер выбирается автоматически при запуске сервера.',
+                f8_title: 'Проверка прав при каждом клике', f8_desc: 'Чужие игроки не открывают меню вашего лагеря, не покупают улучшения и не привязывают компас к вашей базе.',
+                f9_title: 'Защита сервера от спама', f9_desc: 'Лимиты лагерей на игрока и на чанк, проверка значений в конфиге и состояние костров в памяти без лишних обращений к блокам.',
+                cmd_eyebrow: 'Управление', cmd_title: 'Команды и права доступа',
+                cmd_desc: 'Умное автодополнение (Tab-Complete) подсказывает только доступные команды и скрывает невидимых игроков. Алиасы: /auracamp, /camp.',
+                perm_player: 'Игроки', perm_owner: 'Владелец',
+                btn_copy: 'Копировать', yaml_note: 'Это файл из актуального релиза. Полный справочник по ключам есть в разделе «Конфигурация» вики.',
+                wiki_eyebrow: 'Документация', wiki_title: 'Вики AuraCamp',
+                wiki_desc: 'Как работает каждая механика, что и где настраивается и что делать, если что-то пошло не так.',
+                search_label: 'Поиск по вики', search_placeholder: 'Поиск по вики…', search_empty: 'Ничего не найдено. Попробуйте другое слово.',
+                toc_title: 'Содержание', toc_g1: 'НАЧАЛО', toc_g2: 'МЕХАНИКИ', toc_g3: 'СПРАВОЧНИК',
+                toc_quick: 'Быстрый старт', toc_menu: 'Меню лагеря', toc_levels: 'Уровни и ауры', toc_shield: 'Щит лагеря', toc_team: 'Команда лагеря',
+                toc_shop: 'Магазин', toc_compass: 'Компас возврата', toc_combat: 'Бой и PvP', toc_config: 'Конфигурация', toc_lang: 'Языки и сообщения',
+                toc_compat: 'Совместимость', toc_faq: 'Частые вопросы', toc_changelog: 'Список изменений',
+                cl_loading: 'Загружаем список релизов…', cl_all: 'Все релизы на GitHub', cl_error: 'Не удалось загрузить список релизов. Откройте страницу релизов на GitHub.',
+                cl_none: 'Релизов пока нет.', cl_latest: 'Последний', cl_beta: 'Бета', cl_download: 'Скачать', cl_open: 'Страница релиза',
+                rel_latest: 'Последний релиз', rel_downloads: 'загрузок', rel_whats_new: 'Что нового',
+                inst_eyebrow: 'Быстрый старт', inst_title: 'Установка за 1 минуту',
+                step1_title: 'Скачайте плагин', step1_desc: 'Загрузите актуальный файл <code class="text-ember-400 font-mono text-xs">{jar}</code> с нашего GitHub Releases.',
+                step2_title: 'Загрузите на сервер', step2_desc: 'Поместите <code class="text-soul-400 font-mono text-xs">.jar</code> файл в папку <code class="text-soul-400 font-mono text-xs">/plugins</code> вашего сервера Paper, Purpur, Folia или Spigot 1.21+.',
+                step3_title: 'Перезапустите сервер', step3_desc: 'Запустите сервер. Поставьте любой костёр и нажмите <strong class="text-white">Shift + ПКМ</strong>, чтобы открыть меню управления!',
+                req_java: 'Java 21 или новее', req_mc: 'Minecraft 1.21 — 26.x', req_deps: 'Другие плагины не нужны',
+                cta_pill: 'Paper • Purpur • Folia • Spigot — 1.21 — 26.x', cta_title: 'Готовы прокачать выживание на сервере?',
+                cta_desc: 'Скачайте бета-версию AuraCamp прямо сейчас и протестируйте новую систему командных лагерей.',
+                cta_btn: 'Скачать {jar}', cta_btn_x: 'Скачать последнюю версию', cta_older: 'Прошлые версии',
+                foot_issues: 'Сообщить об ошибке',
+                toast_copied: 'Скопировано в буфер обмена!', toast_link: 'Ссылка на раздел скопирована!'
             },
             en: {
-                nav_tiers: "Tiers & Shop",
-                nav_features: "Features",
-                nav_commands: "Commands & Config",
-                nav_install: "Installation",
-                nav_download: "Download .JAR",
-                hero_badge: "Paper & Purpur 1.21+ • Zero Dependencies • PDC Storage",
-                hero_title_1: "Turn a simple campfire",
-                hero_title_2: "into the heart of your team base",
-                hero_subtitle: "3-tier campfire progression, allied healing auras, toggleable physical shields, a diamond-powered upgrade shop, and smart PvP combat-tag integration — with zero external databases.",
-                hero_download_btn: "Download v0.0.1-BETA (.jar)",
-                hero_github_btn: "Source Code",
-                stat_pdc: "Block Data Storage",
-                stat_tiers: "Campfire Progression",
-                stat_radius: "Max Aura Radius",
-                stat_lang: "Built-in Locales",
-                tiers_eyebrow: "Interactive Preview",
-                tiers_title: "Campfire Evolution & Shop",
-                tiers_desc: "Click a tier below to inspect stats, upgrade costs, and Level 3 shop capabilities.",
-                tab_t1: "Tier 1 • Campfire",
-                tab_t2: "Tier 2 • Soul Fire",
-                tab_t3: "Tier 3 • Master Base",
-                tab_shop: "Level 3 Shop",
-                feat_eyebrow: "Architecture & Gameplay",
-                feat_title: "Built for Survival & SMP Servers",
-                feat_desc: "No bloated dependencies or lag — just pure Paper API and deeply integrated survival mechanics.",
-                f1_title: "Toggleable Physical Shield",
-                f1_desc: "Enable or disable protection against enemies extinguishing your campfire via the Shift + Right-Click GUI.",
-                f2_title: "PvP Combat-Tag Integration",
-                f2_desc: "Built-in combat tagging automatically blocks campfire healing and compass waypoint teleportation during PvP fights.",
-                f3_title: "Base Waypoint Compass",
-                f3_desc: "Bind a standard Minecraft compass to a Level 3 campfire for instant base teleportation.",
-                f4_title: "Persistent Block Data (PDC)",
-                f4_desc: "All levels, team members, and purchased upgrades are saved directly inside the campfire block via PDC.",
-                f5_title: "Private Campfire Team",
-                f5_desc: "Healing, potion effects, and mob protection apply exclusively to the owner and players added via /cp team.",
-                f6_title: "MiniMessage & ActionBar",
-                f6_desc: "Modern Kyori Adventure gradients and flexible alert delivery: Chat, ActionBar, or Both.",
-                cmd_eyebrow: "Management",
-                cmd_title: "Commands & Permissions",
-                cmd_desc: "Smart tab-completion automatically hides admin commands from regular players.",
-                cmd_add_desc: "Add a friend to the nearest campfire team (within 6 blocks).",
-                cmd_rem_desc: "Remove a member from your campfire base.",
-                cmd_list_desc: "View current team members and available campfire slots.",
-                cmd_rel_desc: "Instantly reload plugin configuration and locale files.",
-                perm_player: "Players",
-                btn_copy: "Copy",
-                inst_eyebrow: "Quick Start",
-                inst_title: "1-Minute Installation",
-                step1_title: "Download the Plugin",
-                step1_desc: "Grab the latest AuraCamp-0.0.1-BETA.jar file directly from GitHub Releases.",
-                step2_title: "Upload to Server",
-                step2_desc: "Drop the .jar file into the /plugins folder of your Paper or Purpur 1.21+ server.",
-                step3_title: "Restart & Play",
-                step3_desc: "Start your server, place any campfire, and Shift + Right-Click to open the management GUI!",
-                cta_title: "Ready to upgrade survival on your server?",
-                cta_desc: "Download the AuraCamp beta today and test the next-gen team campfire system.",
-                cta_btn: "Download AuraCamp-0.0.1-BETA.jar"
+                page_title: 'AuraCamp — Minecraft Plugin (Paper, Folia, Spigot 1.21+) | MrKronick',
+                meta_desc: 'AuraCamp — team campfires for Minecraft: 3 levels, healing aura, anti-extinguish shield, diamond shop and a waypoint compass. Paper, Purpur, Folia, Spigot 1.21–26.x.',
+                skip: 'Skip to content',
+                nav_tiers: 'Tiers & Shop', nav_features: 'Mechanics', nav_commands: 'Commands & Config', nav_wiki: 'Wiki', nav_install: 'Install',
+                nav_download: 'Download .JAR', search_btn: 'Search', search_title: 'Search the wiki ( / )',
+                dl_btn: 'Download v{v} (.jar)', dl_btn_x: 'Download the latest version',
+                hero_badge: 'Paper • Purpur • Folia • Spigot • Zero Dependencies',
+                hero_title_1: 'Turn an ordinary campfire', hero_title_2: 'into your squad\'s heart',
+                hero_subtitle: '3 campfire levels, a healing aura for allies, an anti-extinguish shield, a diamond upgrade shop and smart PvP protection — no databases and no extra server load.',
+                hero_github_btn: 'Source Code',
+                stat_pdc_v: '0 DB', stat_pdc: 'Block-level storage (PDC)', stat_tiers_v: '3 Tiers', stat_tiers: 'Campfire progression',
+                stat_radius_v: 'up to 100', stat_radius: 'Max aura radius (blocks)', stat_lang: 'Built-in locales',
+                tiers_eyebrow: 'Interactive overview', tiers_title: 'Campfire evolution & Shop',
+                tiers_desc: 'Click a tier below to see its stats, upgrade resources and level 3 features.',
+                tab_t1: 'Tier 1 • Standard', tab_t2: 'Tier 2 • Soul Fire', tab_t3: 'Tier 3 • Master Base', tab_shop: 'Shop (Tier 3)',
+                feat_eyebrow: 'Architecture & gameplay', feat_title: 'Built for survival & SMP servers',
+                feat_desc: 'No extra dependencies and no lag — just well-thought-out mechanics that behave the same on different server software.',
+                f1_title: 'Anti-extinguish shield', f1_desc: 'Enemies can only put the fire out with a shovel or water, and every hit drains the shield. It recovers on its own and your team is alerted when it breaks.',
+                f2_title: 'PvP combat integration', f2_desc: 'A built-in Combat Tag (arrows count too) disables campfire healing and compass teleport during fights with players.',
+                f3_title: 'Waypoint compass', f3_desc: 'Bind a normal compass to a tier 3 campfire and return to your camp from anywhere, with a cooldown, a combat check and a safe landing spot.',
+                f4_title: 'Block-level storage (PDC)', f4_desc: 'Levels, team members and purchased upgrades live inside the campfire block itself and are restored after a server restart.',
+                f5_title: 'Private camp team', f5_desc: 'Healing, buffs and protection work only for the owner and members. Invitations from <code class="text-ember-400 font-mono text-xs">/cp team add</code> expire, and members can leave with <code class="text-ember-400 font-mono text-xs">/cp team leave</code>.',
+                f6_title: 'Colors, HEX and gradients', f6_desc: 'Messages support tags like <code class="text-ember-400 font-mono text-xs">&lt;red&gt;</code>, <code class="text-ember-400 font-mono text-xs">&lt;#ff8800&gt;</code> and <code class="text-ember-400 font-mono text-xs">&lt;gradient&gt;</code>. Output is configurable: chat, ActionBar or both.',
+                f7_title: 'One jar for many servers', f7_desc: 'Paper, Purpur, Folia and Spigot, Minecraft 1.21–26.x. The right adapter is picked automatically on startup.',
+                f8_title: 'Permissions checked on every click', f8_desc: 'Outsiders cannot open your camp menu, buy upgrades or bind a compass to your base.',
+                f9_title: 'Spam protection for your server', f9_desc: 'Per-player and per-chunk camp limits, config validation and camp state kept in memory with no needless block lookups.',
+                cmd_eyebrow: 'Management', cmd_title: 'Commands & Permissions',
+                cmd_desc: 'Smart Tab-Complete suggests only available commands and hides vanished players. Aliases: /auracamp, /camp.',
+                perm_player: 'Players', perm_owner: 'Owner',
+                btn_copy: 'Copy', yaml_note: 'This is the file from the current release. The full key reference is in the Configuration section of the wiki.',
+                wiki_eyebrow: 'Documentation', wiki_title: 'AuraCamp Wiki',
+                wiki_desc: 'How each mechanic works, what you can configure and where, and what to do when something goes wrong.',
+                search_label: 'Search the wiki', search_placeholder: 'Search the wiki…', search_empty: 'Nothing found. Try another word.',
+                toc_title: 'Contents', toc_g1: 'GETTING STARTED', toc_g2: 'MECHANICS', toc_g3: 'REFERENCE',
+                toc_quick: 'Quick start', toc_menu: 'Camp menu', toc_levels: 'Levels and auras', toc_shield: 'Camp shield', toc_team: 'Camp team',
+                toc_shop: 'Shop', toc_compass: 'Waypoint compass', toc_combat: 'Combat and PvP', toc_config: 'Configuration', toc_lang: 'Languages and messages',
+                toc_compat: 'Compatibility', toc_faq: 'FAQ', toc_changelog: 'Changelog',
+                cl_loading: 'Loading releases…', cl_all: 'All releases on GitHub', cl_error: 'Could not load the release list. Open the releases page on GitHub.',
+                cl_none: 'No releases yet.', cl_latest: 'Latest', cl_beta: 'Beta', cl_download: 'Download', cl_open: 'Release page',
+                rel_latest: 'Latest release', rel_downloads: 'downloads', rel_whats_new: 'What\'s new',
+                inst_eyebrow: 'Quick start', inst_title: 'Install in 1 minute',
+                step1_title: 'Download the plugin', step1_desc: 'Grab the latest <code class="text-ember-400 font-mono text-xs">{jar}</code> file from our GitHub Releases.',
+                step2_title: 'Upload to your server', step2_desc: 'Drop the <code class="text-soul-400 font-mono text-xs">.jar</code> file into the <code class="text-soul-400 font-mono text-xs">/plugins</code> folder of your Paper, Purpur, Folia or Spigot 1.21+ server.',
+                step3_title: 'Restart the server', step3_desc: 'Start the server. Place any campfire and press <strong class="text-white">Shift + Right Click</strong> to open the control menu!',
+                req_java: 'Java 21 or newer', req_mc: 'Minecraft 1.21 — 26.x', req_deps: 'No other plugins required',
+                cta_pill: 'Paper • Purpur • Folia • Spigot — 1.21 — 26.x', cta_title: 'Ready to level up your survival server?',
+                cta_desc: 'Download the AuraCamp beta now and try the new team camp system.',
+                cta_btn: 'Download {jar}', cta_btn_x: 'Download the latest version', cta_older: 'Previous versions',
+                foot_issues: 'Report a bug',
+                toast_copied: 'Copied to clipboard!', toast_link: 'Section link copied!'
             }
         };
+        /*I18N_END*/
+
+        const UNKNOWN = { dl_btn: 'dl_btn_x', cta_btn: 'cta_btn_x' };
+
+        function relInfo() {
+            const known = !!(latest && latest.jar);
+            return { known, v: latest ? latest.version : FALLBACK_VERSION, jar: known ? latest.jar.name : 'AuraCamp.jar' };
+        }
+
+        function tr(key) {
+            const info = relInfo();
+            let k = key;
+            if (!info.known && UNKNOWN[k]) k = UNKNOWN[k];
+            const dict = i18n[currentLang];
+            const s = dict[k] !== undefined ? dict[k] : (i18n.ru[k] !== undefined ? i18n.ru[k] : '');
+            return s.replace(/\{v\}/g, esc(info.v)).replace(/\{jar\}/g, esc(info.jar));
+        }
 
         // ==========================================
-        // 2. INTERACTIVE TIER & SHOP DATA
+        // 1. DATA (TIERS, SHOP)
         // ==========================================
-        let activeTier = 1;
-
-        const tierData = {
+                const tierData = {
             1: {
                 colorClass: "border-ember-500/40 glow-ember",
                 badgeColor: "bg-ember-500/20 text-ember-400 border-ember-500/30",
@@ -685,9 +972,9 @@
                     desc: "Начальный уровень при установке любого костра. Создаёт уютную зону восстановления здоровья для небольшой группы игроков.",
                     cost: "Бесплатно (при установке костра)",
                     radius: "6 блоков",
-                    heal: "+1.0 HP каждые 4 сек.",
+                    heal: "+1.0 HP каждые 4 сек. + Регенерация I",
                     members: "До 3 игроков",
-                    shield: "Базовая защита (переключаемая)"
+                    shield: "Нет щита (открывается на 2 уровне)"
                 },
                 en: {
                     badge: "TIER 1 • STARTER CAMP",
@@ -695,9 +982,9 @@
                     desc: "Initial tier upon placing a campfire. Creates a cozy healing zone for a small squad.",
                     cost: "Free (on placement)",
                     radius: "6 blocks",
-                    heal: "+1.0 HP every 4 sec",
+                    heal: "+1.0 HP every 4 sec + Regeneration I",
                     members: "Up to 3 players",
-                    shield: "Basic toggleable shield"
+                    shield: "No shield (unlocks at level 2)"
                 }
             },
             2: {
@@ -709,21 +996,21 @@
                     badge: "УРОВЕНЬ 2 • УСИЛЕННЫЙ ЛАГЕРЬ",
                     title: "Костёр душ (Soul Fire Aura)",
                     desc: "Улучшается прямо в меню костра. Увеличивает радиус действия, ускоряет регенерацию здоровья и открывает доступ к дополнительным слотам.",
-                    cost: "Медные слитки (настраивается в config.yml)",
+                    cost: "16 медных слитков (настраивается в config.yml)",
                     radius: "12 блоков",
-                    heal: "+1.5 HP каждые 3 сек.",
+                    heal: "+1.5 HP каждые 3 сек. + Регенерация II",
                     members: "До 5 игроков",
-                    shield: "Усиленный щит (3 ед. прочности)"
+                    shield: "Усиленный щит (3 ед., восстанавливается)"
                 },
                 en: {
                     badge: "TIER 2 • REINFORCED CAMP",
                     title: "Soul Campfire (Soul Fire Aura)",
                     desc: "Upgraded directly inside the campfire GUI. Expands aura radius, speeds up healing, and unlocks extra team slots.",
-                    cost: "Copper Ingots (configurable in config.yml)",
+                    cost: "16 Copper Ingots (configurable in config.yml)",
                     radius: "12 blocks",
-                    heal: "+1.5 HP every 3 sec",
+                    heal: "+1.5 HP every 3 sec + Regeneration II",
                     members: "Up to 5 players",
-                    shield: "Reinforced Shield (3 durability)"
+                    shield: "Reinforced Shield (3 durability, self-recovering)"
                 }
             },
             3: {
@@ -734,22 +1021,22 @@
                 ru: {
                     badge: "УРОВЕНЬ 3 • ЦЕНТР БАЗЫ",
                     title: "Мастер-костёр (End Rod Aura)",
-                    desc: "Максимальный уровень развития. Открывает доступ к Алмазному Магазину, привязке Компаса возврата и расширению территории до 100×100 блоков.",
-                    cost: "Осколки аметиста (настраивается в config.yml)",
+                    desc: "Максимальный уровень развития. Открывает доступ к Алмазному Магазину, привязке Компаса возврата и расширению территории до 100 блоков в каждую сторону.",
+                    cost: "16 осколков аметиста (настраивается в config.yml)",
                     radius: "18 блоков (до 100 в магазине)",
                     heal: "+2.0 HP каждые 2 сек.",
                     members: "До 8 игроков (до 16 в магазине)",
-                    shield: "Максимальный щит (5 ед. прочности)"
+                    shield: "Максимальный щит (5 ед., восстанавливается)"
                 },
                 en: {
                     badge: "TIER 3 • MASTER BASE",
                     title: "Master Campfire (End Rod Aura)",
-                    desc: "Maximum progression tier. Unlocks the Diamond Shop, Waypoint Compass binding, and territory expansion up to 100×100 blocks.",
-                    cost: "Amethyst Shards (configurable in config.yml)",
+                    desc: "Maximum progression tier. Unlocks the Diamond Shop, Waypoint Compass binding, and territory expansion up to 100 blocks in every direction.",
+                    cost: "16 Amethyst Shards (configurable in config.yml)",
                     radius: "18 blocks (up to 100 via Shop)",
                     heal: "+2.0 HP every 2 sec",
                     members: "Up to 8 players (up to 16 via Shop)",
-                    shield: "Max Shield (5 durability)"
+                    shield: "Max Shield (5 durability, self-recovering)"
                 }
             },
             4: {
@@ -763,12 +1050,12 @@
                     title: "Магазин улучшений за Алмазы",
                     desc: "Каждое купленное улучшение можно свободно включать и отключать в меню костра в любой момент:",
                     items: [
-                        { icon: "fa-heart-pulse text-rose-400", name: "Постоянная Регенерация", info: "Накладывает эффект регенерации на всех союзников в ауре." },
-                        { icon: "fa-fire-extinguisher text-orange-400", name: "Огнестойкость", info: "Полная защита от огня и лавы на территории базы." },
-                        { icon: "fa-spider text-emerald-400", name: "Защита от мобов (Anti-Aggro)", info: "Враждебные монстры игнорируют участников команды внутри зоны." },
-                        { icon: "fa-shield text-amethyst-400", name: "Полная неуязвимость", info: "Абсолютная защита от PvP и урона мобов в радиусе костра." },
-                        { icon: "fa-expand text-cyan-400", name: "Расширение радиуса (24 / 42 / 100)", info: "Увеличивает квадратную зону защиты и ауры до 100 блоков в каждую сторону." },
-                        { icon: "fa-user-plus text-amber-400", name: "Расширение команды (12 / 16 слотов)", info: "Позволяет собрать целый клан вокруг одного костра." }
+                        { icon: "fa-heart-pulse text-rose-400", name: "Постоянная Регенерация · 5 алм.", info: "Накладывает эффект регенерации на всех союзников в ауре." },
+                        { icon: "fa-fire-extinguisher text-orange-400", name: "Огнестойкость · 8 алм.", info: "Эффект огнестойкости для союзников в ауре." },
+                        { icon: "fa-spider text-emerald-400", name: "Защита от мобов (Anti-Aggro) · 25 алм.", info: "Враждебные монстры игнорируют участников команды внутри зоны." },
+                        { icon: "fa-shield text-amethyst-400", name: "Полная неуязвимость · 64 алм.", info: "Урон от мобов и игроков отменяется, пока вы не в бою с игроками." },
+                        { icon: "fa-expand text-cyan-400", name: "Расширение радиуса (24 / 42 / 100) · 16 / 32 / 64 алм.", info: "Увеличивает квадратную зону защиты и ауры до 100 блоков в каждую сторону." },
+                        { icon: "fa-user-plus text-amber-400", name: "Расширение команды (12 / 16 слотов) · 50 / 100 алм.", info: "Позволяет собрать целый клан вокруг одного костра." }
                     ]
                 },
                 en: {
@@ -776,12 +1063,12 @@
                     title: "Diamond-Powered Upgrade Shop",
                     desc: "Every purchased perk can be freely toggled ON or OFF inside the campfire GUI at any time:",
                     items: [
-                        { icon: "fa-heart-pulse text-rose-400", name: "Permanent Regeneration", info: "Applies continuous Regeneration potion effect to all allies in range." },
-                        { icon: "fa-fire-extinguisher text-orange-400", name: "Fire Resistance", info: "Complete immunity to fire and lava inside your base territory." },
-                        { icon: "fa-spider text-emerald-400", name: "Anti-Mob Aggro", info: "Hostile monsters ignore team members while inside the aura." },
-                        { icon: "fa-shield text-amethyst-400", name: "Full PvP & PvE Immunity", info: "Complete protection from player and monster damage inside the campfire zone." },
-                        { icon: "fa-expand text-cyan-400", name: "Radius Expansion (24 / 42 / 100)", info: "Expands your square protection and aura zone up to 100 blocks in every direction." },
-                        { icon: "fa-user-plus text-amber-400", name: "Team Capacity (12 / 16 Slots)", info: "Allows an entire clan to share a single master campfire." }
+                        { icon: "fa-heart-pulse text-rose-400", name: "Permanent Regeneration · 5 dia.", info: "Applies continuous Regeneration potion effect to all allies in range." },
+                        { icon: "fa-fire-extinguisher text-orange-400", name: "Fire Resistance · 8 dia.", info: "Fire Resistance effect for allies inside the aura." },
+                        { icon: "fa-spider text-emerald-400", name: "Anti-Mob Aggro · 25 dia.", info: "Hostile monsters ignore team members while inside the aura." },
+                        { icon: "fa-shield text-amethyst-400", name: "Full PvP & PvE Immunity · 64 dia.", info: "Damage from mobs and players is cancelled while you are not in combat with players." },
+                        { icon: "fa-expand text-cyan-400", name: "Radius Expansion (24 / 42 / 100) · 16 / 32 / 64 dia.", info: "Expands your square protection and aura zone up to 100 blocks in every direction." },
+                        { icon: "fa-user-plus text-amber-400", name: "Team Capacity (12 / 16 Slots) · 50 / 100 dia.", info: "Allows an entire clan to share a single master campfire." }
                     ]
                 }
             }
@@ -789,10 +1076,10 @@
 
         function selectTier(tier) {
             activeTier = tier;
-            // Update tab button styles
-            document.querySelectorAll('.tier-tab').forEach((btn, index) => {
+            $$('.tier-tab').forEach((btn, index) => {
                 const idx = index + 1;
                 btn.className = "tier-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center gap-2.5 border border-white/10 bg-obsidian-800/80 text-gray-300 hover:border-white/25 cursor-pointer";
+                btn.setAttribute('aria-selected', idx === tier ? 'true' : 'false');
                 if (idx === tier) {
                     if (tier === 1) btn.classList.add("border-ember-500", "bg-ember-500/15", "text-white");
                     if (tier === 2) btn.classList.add("border-soul-400", "bg-soul-400/15", "text-white");
@@ -800,11 +1087,10 @@
                     if (tier === 4) btn.classList.add("border-cyan-400", "bg-cyan-400/15", "text-white");
                 }
             });
-
             renderTierContent();
         }
 
-        function renderTierContent() {
+                function renderTierContent() {
             const t = tierData[activeTier];
             const content = t[currentLang];
             const card = document.getElementById('tier-display-card');
@@ -891,86 +1177,122 @@
         }
 
         // ==========================================
-        // 3. YAML CODE SWITCHER
+        // 2. COMMANDS
         // ==========================================
-        let currentYamlTab = 'config';
+        const COMMANDS = [
+            { copy: '/cp team add ', cmd: { ru: '/cp team add <игрок>', en: '/cp team add <player>' }, who: 'owner',
+              ru: 'Пригласить игрока в команду лагеря. Смотрите на костёр или встаньте не дальше 5 блоков от него.',
+              en: 'Invite a player to the camp team. Look at the campfire or stand within 5 blocks of it.' },
+            { copy: '/cp team remove ', cmd: { ru: '/cp team remove <игрок>', en: '/cp team remove <player>' }, who: 'owner',
+              ru: 'Удалить участника из команды, даже если он не в сети.',
+              en: 'Remove a member from the team, even if they are offline.' },
+            { copy: '/cp team list', cmd: { ru: '/cp team list', en: '/cp team list' }, who: 'player',
+              ru: 'Показать участников команды ближайшего лагеря.',
+              en: 'Show the members of the nearest camp.' },
+            { copy: '/cp team leave', cmd: { ru: '/cp team leave', en: '/cp team leave' }, who: 'player',
+              ru: 'Покинуть команду лагеря. Владелец выйти не может.',
+              en: 'Leave the camp team. The owner cannot leave.' },
+            { copy: '/cp accept', cmd: { ru: '/cp accept', en: '/cp accept' }, who: 'player',
+              ru: 'Принять приглашение в лагерь (действует 60 секунд).',
+              en: 'Accept a camp invitation (valid for 60 seconds).' },
+            { copy: '/cp deny', cmd: { ru: '/cp deny', en: '/cp deny' }, who: 'player',
+              ru: 'Отклонить приглашение в лагерь.',
+              en: 'Decline a camp invitation.' },
+            { copy: '/cp reload', cmd: { ru: '/cp reload', en: '/cp reload' }, who: 'admin',
+              ru: 'Мгновенная перезагрузка конфигурации и файлов локализации.',
+              en: 'Instantly reload the configuration and locale files.' }
+        ];
 
-        const yamlSnippets = {
-            config: `# AuraCamp v0.0.1-BETA Configuration
-message-output: "BOTH" # CHAT, ACTIONBAR, or BOTH
-
-levels:
-  1:
-    radius: 6.0
-    heal-amount: 1.0
-    heal-interval-seconds: 4
-    max-members: 3
-  2:
-    radius: 12.0
-    heal-amount: 1.5
-    heal-interval-seconds: 3
-    max-members: 5
-  3:
-    radius: 18.0
-    heal-amount: 2.0
-    heal-interval-seconds: 2
-    max-members: 8
-
-pvp:
-  disable-healing-in-combat: true`,
-            plugin: `name: AuraCamp
-version: '0.0.1-BETA'
-main: com.mrkronick.auracamp.AuraCamp
-api-version: '1.21'
-author: MrKronick
-commands:
-  cp:
-    description: Main AuraCamp command
-    usage: /cp <reload|team>
-    aliases: [auracamp, camp]`
+        const WHO_BADGE = {
+            player: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold',
+            owner: 'bg-amber-500/15 text-amber-400 border border-amber-500/25 text-xs font-semibold',
+            admin: 'bg-amethyst-400/15 text-amethyst-400 border border-amethyst-400/30 text-xs font-mono font-semibold'
         };
+
+        function renderCommands() {
+            const box = $('#cmd-list');
+            if (!box) return;
+            box.innerHTML = COMMANDS.map((c) => {
+                const label = c.who === 'admin' ? 'auracamp.admin / OP' : tr(c.who === 'owner' ? 'perm_owner' : 'perm_player');
+                return `
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <code class="text-ember-400 font-mono font-bold text-sm sm:text-base">${esc(c.cmd[currentLang])}</code>
+                                    <button type="button" data-copy="${esc(c.copy)}" class="text-gray-500 hover:text-white transition-colors" title="Copy" aria-label="Copy">
+                                        <i class="fa-regular fa-copy text-xs"></i>
+                                    </button>
+                                </div>
+                                <p class="text-xs sm:text-sm text-gray-400 mt-1">${esc(c[currentLang])}</p>
+                            </div>
+                            <span class="self-start sm:self-center px-3 py-1 rounded-lg whitespace-nowrap ${WHO_BADGE[c.who]}">${esc(label)}</span>
+                        </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 3. YAML VIEWER
+        // ==========================================
+        const CONFIG_YML = "# =====================================================================\n# AuraCamp Main Configuration File\n# Все значения проверяются при загрузке: некорректные заменяются допустимыми, в консоль идёт предупреждение.\n# =====================================================================\n\n# Language of the plugin messages: 'en_US' or 'ru_RU'\n# (your own file can be placed in plugins/AuraCamp/locales/xx_YY.yml)\nlanguage: \"en_US\"\n\n# Print the startup banner in the console\nstartup-banner: true\n\n# Where warnings and alerts are shown: CHAT, ACTIONBAR or BOTH.\n# The healing notice is always shown in the action bar only (to avoid chat spam).\nmessage-output: \"BOTH\"\n\n# =====================================================================\n# Limits (protection against spam and lag)\n# =====================================================================\nlimits:\n  # Max aura campfires per player. Counted among currently loaded chunks.\n  # Players with auracamp.admin ignore limits.\n  max-camps-per-player: 5\n  # Max aura campfires in one chunk (exact limit).\n  max-camps-per-chunk: 2\n\n# =====================================================================\n# PvP & Combat Settings\n# =====================================================================\npvp:\n  # Duration in seconds that a player remains \"in combat\" (PvP only, arrows included). 0 = disabled.\n  combat-tag-seconds: 15\n  # Disable campfire healing and effects while in combat\n  disable-healing-in-combat: true\n  # Block waypoint compass teleportation while in combat\n  disable-teleport-in-combat: true\n  # Allow enemy players to damage campfire shields (with a shovel or a water bucket)\n  allow-extinguish-enemy-camp: true\n\n# =====================================================================\n# Camp shield\n# =====================================================================\nshield:\n  # Seconds to regenerate 1 shield HP (only while the shield is enabled and the fire is lit). 0 = no regeneration.\n  regen-seconds: 60\n  # Minimum delay between two hits on the shield by the same player (milliseconds)\n  hit-cooldown-ms: 500\n\n# =====================================================================\n# Team\n# =====================================================================\nteam:\n  # Seconds an invitation stays valid\n  invite-expire-seconds: 60\n  # Can ordinary team members upgrade the camp, use the shop and toggle the shield?\n  # false = only the owner (and admins)\n  members-can-manage: false\n\n# =====================================================================\n# Waypoint compass\n# =====================================================================\ncompass:\n  # Cooldown between teleports (seconds)\n  cooldown-seconds: 30\n\n# =====================================================================\n# Menu\n# =====================================================================\ngui:\n  # Max distance (blocks) between the player and the campfire while the menu is open\n  max-distance: 10\n\n# =====================================================================\n# Campfire Base Levels (1 - 3)\n# Reaching Level 3 removes base potion effects and unlocks the Shop!\n# upgrade-cost is the price of reaching THIS level.\n# shield-hp is the max HP of the shield on this level.\n# =====================================================================\nlevels:\n  1:\n    radius: 6.0\n    heal-amount: 1.0\n    heal-interval-seconds: 4\n    max-members: 3\n    shield-hp: 0\n    effect: \"REGENERATION\"\n    effect-amplifier: 0\n\n  2:\n    radius: 12.0\n    heal-amount: 1.5\n    heal-interval-seconds: 3\n    max-members: 5\n    shield-hp: 3\n    effect: \"REGENERATION\"\n    effect-amplifier: 1\n    upgrade-cost:\n      material: COPPER_INGOT\n      amount: 16\n\n  3:\n    radius: 18.0\n    heal-amount: 2.0\n    heal-interval-seconds: 2\n    max-members: 8\n    shield-hp: 5\n    effect: \"\"\n    upgrade-cost:\n      material: AMETHYST_SHARD\n      amount: 16\n\n# =====================================================================\n# Level 3 Campfire Shop Settings\n# =====================================================================\nshop:\n  currency: DIAMOND\n\n  effects:\n    regeneration:\n      cost: 5\n      amplifier: 0\n    fire-resistance:\n      cost: 8\n      amplifier: 0\n\n  protections:\n    # Hostile mobs stop targeting team members inside the aura\n    mob-protection:\n      cost: 25\n    # Team members inside the aura take no damage from mobs and players.\n    # Immunity is suspended while the player is in combat with other players.\n    full-protection:\n      cost: 64\n\n  radius-upgrades:\n    tier-1:\n      cost: 16\n      radius: 24.0\n    tier-2:\n      cost: 32\n      radius: 42.0\n    tier-3:\n      cost: 64\n      radius: 100.0\n\n  member-upgrades:\n    tier-1:\n      cost: 50\n      max-members: 12\n    tier-2:\n      cost: 100\n      max-members: 16";
+        const PLUGIN_YML = "name: AuraCamp\nversion: '{v}'\nmain: com.mrkronick.auracamp.AuraCamp\napi-version: '1.21'\nfolia-supported: true\ndescription: Tiered campfires with auras, teams, shield and a shop.\nauthor: MrKronick\nwebsite: https://github.com/MrKronick/AuraCamp\ncommands:\n  cp:\n    description: Main AuraCamp command\n    usage: /cp <team|accept|deny|reload>\n    aliases: [auracamp, camp]\npermissions:\n  auracamp.admin:\n    description: Reload the plugin and manage any camp\n    default: op\n  auracamp.create:\n    description: Create aura campfires by placing campfires\n    default: true";
+
+        function yamlText(type) {
+            return type === 'config' ? CONFIG_YML : PLUGIN_YML.replace('{v}', relInfo().v);
+        }
 
         function switchYaml(type) {
             currentYamlTab = type;
-            document.getElementById('yaml-code-block').textContent = yamlSnippets[type];
-
-            const btnConfig = document.getElementById('yaml-btn-config');
-            const btnPlugin = document.getElementById('yaml-btn-plugin');
-
-            if (type === 'config') {
-                btnConfig.className = "px-3 py-1 rounded-lg bg-ember-500/20 text-ember-400 font-mono text-xs font-semibold cursor-pointer";
-                btnPlugin.className = "px-3 py-1 rounded-lg text-gray-400 hover:text-white font-mono text-xs font-semibold cursor-pointer";
-            } else {
-                btnPlugin.className = "px-3 py-1 rounded-lg bg-ember-500/20 text-ember-400 font-mono text-xs font-semibold cursor-pointer";
-                btnConfig.className = "px-3 py-1 rounded-lg text-gray-400 hover:text-white font-mono text-xs font-semibold cursor-pointer";
-            }
+            $('#yaml-code-block').textContent = yamlText(type);
+            const btnConfig = $('#yaml-btn-config');
+            const btnPlugin = $('#yaml-btn-plugin');
+            const on = "px-3 py-1 rounded-lg bg-ember-500/20 text-ember-400 font-mono text-xs font-semibold cursor-pointer";
+            const off = "px-3 py-1 rounded-lg text-gray-400 hover:text-white font-mono text-xs font-semibold cursor-pointer";
+            btnConfig.className = type === 'config' ? on : off;
+            btnPlugin.className = type === 'config' ? off : on;
         }
 
         function copyCurrentYaml() {
-            copyText(yamlSnippets[currentYamlTab]);
+            copyText(yamlText(currentYamlTab));
         }
 
         // ==========================================
-        // 4. LANGUAGE TOGGLE & CLIPBOARD TOAST
+        // 4. LANGUAGE, CLIPBOARD, TOAST
         // ==========================================
+        function detectLang() {
+            const fromUrl = new URLSearchParams(location.search).get('lang');
+            if (fromUrl && i18n[fromUrl]) return fromUrl;
+            const saved = store.get('auracamp.lang');
+            if (saved && i18n[saved]) return saved;
+            return /^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'ru' : 'en';
+        }
+
+        function applyLang() {
+            document.documentElement.lang = currentLang;
+            $('#lang-label').textContent = currentLang.toUpperCase();
+            $('#lang-label-mobile').textContent = currentLang.toUpperCase();
+            $$('[data-i18n]').forEach((node) => { node.innerHTML = tr(node.getAttribute('data-i18n')); });
+            $$('[data-i18n-title]').forEach((node) => { node.title = tr(node.getAttribute('data-i18n-title')); });
+            $$('[data-i18n-placeholder]').forEach((node) => { node.placeholder = tr(node.getAttribute('data-i18n-placeholder')); });
+            $$('.js-version').forEach((node) => { node.textContent = relInfo().v; });
+            document.title = tr('page_title');
+            const meta = $('meta[name="description"]');
+            if (meta) meta.setAttribute('content', tr('meta_desc'));
+            renderTierContent();
+            renderCommands();
+            switchYaml(currentYamlTab);
+            renderReleaseMeta();
+            renderChangelog();
+        }
+
         function toggleLanguage() {
             currentLang = currentLang === 'ru' ? 'en' : 'ru';
-            document.documentElement.lang = currentLang;
-            document.getElementById('lang-label').textContent = currentLang.toUpperCase();
-            document.getElementById('lang-label-mobile').textContent = currentLang.toUpperCase();
-
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (i18n[currentLang][key]) {
-                    el.textContent = i18n[currentLang][key];
-                }
-            });
-
-            renderTierContent();
+            store.set('auracamp.lang', currentLang);
+            applyLang();
+            if (!$('#search-results').classList.contains('hidden')) runSearch($('#wiki-search').value);
         }
 
         function copyText(text) {
-            const msg = currentLang === 'ru' ? 'Скопировано в буфер обмена!' : 'Copied to clipboard!';
+            const msg = tr('toast_copied');
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
             } else {
@@ -992,50 +1314,450 @@ commands:
             document.body.removeChild(ta);
         }
 
+        let toastTimer = null;
         function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = message;
+            const toast = $('#toast');
+            $('#toast-message').textContent = message;
             toast.classList.remove('translate-y-24', 'opacity-0');
             toast.classList.add('translate-y-0', 'opacity-100');
-
-            setTimeout(() => {
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toast.classList.remove('translate-y-0', 'opacity-100');
                 toast.classList.add('translate-y-24', 'opacity-0');
             }, 2600);
         }
 
         // ==========================================
-        // 5. MOBILE MENU & SCROLL REVEAL
+        // 5. RELEASES FROM GITHUB (live version + download button)
         // ==========================================
-        const mobileBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
+        function isGithubUrl(u) {
+            return typeof u === 'string' && /^https:\/\/github\.com\//.test(u);
+        }
 
-        mobileBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
+        function normalizeRelease(r) {
+            const jars = (r.assets || []).filter((a) => /\.jar$/i.test(a.name) && !/(sources|javadoc|-dev)/i.test(a.name) && isGithubUrl(a.browser_download_url));
+            const jar = jars.find((a) => /^auracamp/i.test(a.name)) || jars[0] || null;
+            const m = jar && jar.name.match(/^AuraCamp[-_ ]v?(.+)\.jar$/i);
+            const tag = r.tag_name || '';
+            return {
+                tag,
+                name: r.name || tag,
+                version: m ? m[1] : tag.replace(/^v/i, ''),
+                url: isGithubUrl(r.html_url) ? r.html_url : RELEASES_PAGE,
+                date: r.published_at || r.created_at || '',
+                prerelease: !!r.prerelease,
+                body: String(r.body || '').slice(0, 6000),
+                jar: jar ? { name: jar.name, url: jar.browser_download_url, size: jar.size || 0, downloads: jar.download_count || 0 } : null
+            };
+        }
 
-        document.querySelectorAll('.mobile-link').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
+        function readCache() {
+            try {
+                const raw = store.get(CACHE_KEY);
+                if (!raw) return null;
+                const o = JSON.parse(raw);
+                return o && Array.isArray(o.data) && typeof o.t === 'number' ? o : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setReleases(list, state) {
+            releases = list;
+            latest = list.find((r) => r.jar) || null;
+            loadState = state;
+            updateDownloadLinks();
+            applyLang();
+        }
+
+        async function loadReleases() {
+            const cached = readCache();
+            if (cached) {
+                setReleases(cached.data, 'ok');
+                if (Date.now() - cached.t < CACHE_TTL) return;
+            }
+            try {
+                const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const list = data.filter((r) => !r.draft).slice(0, 8).map(normalizeRelease);
+                store.set(CACHE_KEY, JSON.stringify({ t: Date.now(), data: list }));
+                setReleases(list, 'ok');
+            } catch (e) {
+                if (!cached) setReleases([], 'error');
+            }
+        }
+
+        function updateDownloadLinks() {
+            const info = relInfo();
+            $$('.js-download').forEach((a) => {
+                a.href = info.known ? latest.jar.url : RELEASES_PAGE + '/latest';
+                a.title = info.known ? latest.jar.name : '';
             });
-        });
+        }
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
+        function formatDate(iso) {
+            const d = new Date(iso);
+            if (isNaN(d)) return '';
+            return d.toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '';
+            const ru = currentLang === 'ru';
+            return bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + (ru ? ' КБ' : ' KB') : (bytes / 1048576).toFixed(1) + (ru ? ' МБ' : ' MB');
+        }
+
+        function renderReleaseMeta() {
+            const html = (() => {
+                if (!latest) return '';
+                const parts = [`${esc(tr('rel_latest'))}: <strong class="text-white font-mono">v${esc(latest.version)}</strong>`];
+                const date = formatDate(latest.date);
+                if (date) parts.push(esc(date));
+                if (latest.jar && latest.jar.size) parts.push(esc(formatSize(latest.jar.size)));
+                if (latest.jar && latest.jar.downloads > 0) {
+                    parts.push(new Intl.NumberFormat(currentLang === 'ru' ? 'ru-RU' : 'en-US').format(latest.jar.downloads) + ' ' + esc(tr('rel_downloads')));
+                }
+                parts.push(`<a href="#w-changelog" class="text-ember-400 hover:text-ember-300 underline underline-offset-4">${esc(tr('rel_whats_new'))}</a>`);
+                return parts.join(' <span class="text-gray-600">•</span> ');
+            })();
+            ['hero-release-meta', 'cta-release-meta'].forEach((id) => {
+                const node = document.getElementById(id);
+                if (node) node.innerHTML = html;
+            });
+        }
+
+        function inlineNodes(text) {
+            const frag = document.createDocumentFragment();
+            const re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+            let last = 0;
+            let m;
+            while ((m = re.exec(text))) {
+                if (m.index > last) frag.append(text.slice(last, m.index));
+                const tok = m[0];
+                if (tok.startsWith('**')) {
+                    frag.append(el('strong', '', tok.slice(2, -2)));
+                } else if (tok.startsWith('`')) {
+                    frag.append(el('code', '', tok.slice(1, -1)));
+                } else {
+                    const mm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+                    const href = mm[2].trim();
+                    if (/^https?:\/\//i.test(href)) {
+                        const a = el('a', '', mm[1]);
+                        a.href = href;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        frag.append(a);
+                    } else {
+                        frag.append(mm[1]);
+                    }
+                }
+                last = re.lastIndex;
+            }
+            if (last < text.length) frag.append(text.slice(last));
+            return frag;
+        }
+
+        function renderMarkdown(md) {
+            const root = el('div', '');
+            const lines = String(md).replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '').split('\n');
+            let list = null;
+            let listType = null;
+            let para = [];
+            let inCode = false;
+            let code = [];
+            const flushPara = () => {
+                if (para.length) {
+                    const p = el('p', '');
+                    p.append(inlineNodes(para.join(' ')));
+                    root.append(p);
+                    para = [];
+                }
+            };
+            const endList = () => { list = null; listType = null; };
+            for (const raw of lines) {
+                const line = raw.trimEnd();
+                if (/^\s*```/.test(line)) {
+                    if (inCode) {
+                        root.append(el('pre', '', code.join('\n')));
+                        code = [];
+                        inCode = false;
+                    } else {
+                        flushPara();
+                        endList();
+                        inCode = true;
+                    }
+                    continue;
+                }
+                if (inCode) { code.push(raw); continue; }
+                let m;
+                if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+                    flushPara(); endList();
+                    root.append(el('h3', '', m[2]));
+                } else if ((m = line.match(/^\s*[-*]\s+(.*)$/))) {
+                    flushPara();
+                    if (listType !== 'ul') { list = el('ul', ''); root.append(list); listType = 'ul'; }
+                    const li = el('li', '');
+                    li.append(inlineNodes(m[1]));
+                    list.append(li);
+                } else if ((m = line.match(/^\s*\d+\.\s+(.*)$/))) {
+                    flushPara();
+                    if (listType !== 'ol') { list = el('ol', ''); root.append(list); listType = 'ol'; }
+                    const li = el('li', '');
+                    li.append(inlineNodes(m[1]));
+                    list.append(li);
+                } else if (/^\s*$/.test(line)) {
+                    flushPara(); endList();
+                } else if ((m = line.match(/^>\s?(.*)$/))) {
+                    endList();
+                    para.push(m[1]);
+                } else {
+                    endList();
+                    para.push(line.trim());
+                }
+            }
+            if (inCode && code.length) root.append(el('pre', '', code.join('\n')));
+            flushPara();
+            return root;
+        }
+
+        function releaseCard(r) {
+            const card = el('div', 'glass-card glass-static rounded-2xl p-5');
+            const head = el('div', 'flex flex-wrap items-center gap-2');
+            const title = el('h3', 'text-lg font-bold text-white', r.name || r.tag);
+            title.style.margin = '0';
+            head.append(title);
+            if (r === latest) head.append(el('span', 'px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold', tr('cl_latest')));
+            if (r.prerelease) head.append(el('span', 'px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/25 text-xs font-semibold', tr('cl_beta')));
+            const date = formatDate(r.date);
+            if (date) head.append(el('span', 'text-xs text-gray-500', date));
+            card.append(head);
+
+            const actions = el('div', 'flex flex-wrap items-center gap-3 mt-3');
+            if (r.jar) {
+                const dl = el('a', 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-ember-500 to-amber-500 text-white text-xs font-bold flex items-center gap-2 hover:brightness-110 transition', '');
+                dl.href = r.jar.url;
+                dl.style.textDecoration = 'none';
+                dl.style.color = '#fff';
+                dl.append(el('i', 'fa-solid fa-download'), document.createTextNode(tr('cl_download') + ' ' + r.jar.name + (r.jar.size ? ' (' + formatSize(r.jar.size) + ')' : '')));
+                actions.append(dl);
+            }
+            const page = el('a', 'text-xs font-semibold flex items-center gap-1.5', '');
+            page.href = r.url;
+            page.target = '_blank';
+            page.rel = 'noopener';
+            page.append(el('i', 'fa-brands fa-github'), document.createTextNode(tr('cl_open')));
+            actions.append(page);
+            card.append(actions);
+
+            if (r.body && r.body.trim()) {
+                const notes = el('div', 'release-notes mt-3');
+                notes.append(renderMarkdown(r.body));
+                card.append(notes);
+            }
+            return card;
+        }
+
+        function renderChangelog() {
+            const box = $('#changelog-list');
+            if (!box) return;
+            box.textContent = '';
+            if (loadState === 'loading') {
+                box.append(el('p', 'text-sm text-gray-500', tr('cl_loading')));
+            } else if (!releases.length) {
+                box.append(el('p', 'text-sm text-gray-400', tr(loadState === 'error' ? 'cl_error' : 'cl_none')));
+            } else {
+                releases.slice(0, 6).forEach((r) => box.append(releaseCard(r)));
+            }
+        }
+
+        // ==========================================
+        // 6. WIKI: ANCHORS, CODE COPY, TOC, SEARCH
+        // ==========================================
+        function decorateWiki() {
+            $$('#wiki-content .wiki-article').forEach((art) => {
+                const h2 = $('h2', art);
+                if (h2 && !$('.anchor-btn', h2)) {
+                    const btn = el('button', 'anchor-btn', '');
+                    btn.type = 'button';
+                    btn.setAttribute('aria-label', 'Copy link');
+                    btn.append(el('i', 'fa-solid fa-link'));
+                    btn.addEventListener('click', () => {
+                        history.replaceState(null, '', '#' + art.id);
+                        const url = location.href.split('#')[0] + '#' + art.id;
+                        copyText(url);
+                    });
+                    h2.append(btn);
                 }
             });
-        }, { threshold: 0.1 });
+            $$('.code-block').forEach((block) => {
+                if ($('.code-copy', block)) return;
+                const btn = el('button', 'code-copy', 'Copy');
+                btn.type = 'button';
+                btn.addEventListener('click', () => copyText($('pre', block).textContent));
+                block.prepend(btn);
+            });
+        }
 
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        function initToc() {
+            const toc = $('#wiki-toc');
+            const toggle = $('#toc-toggle');
+            toggle.addEventListener('click', () => {
+                const hidden = toc.classList.toggle('hidden');
+                toggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+            });
+            $$('.toc-link').forEach((a) => a.addEventListener('click', () => {
+                if (window.innerWidth < 1024) {
+                    toc.classList.add('hidden');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            }));
+            if (!('IntersectionObserver' in window)) return;
+            const spy = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    $$('.toc-link').forEach((a) => a.classList.toggle('active', a.dataset.toc === entry.target.id));
+                });
+            }, { rootMargin: '-15% 0px -75% 0px' });
+            $$('#wiki-content .wiki-article').forEach((art) => spy.observe(art));
+        }
+
+        function escapeRe(s) {
+            return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function wikiIndex() {
+            return $$('#wiki-content [data-search]').map((art) => {
+                const h2 = $('h2', art);
+                return {
+                    id: art.id,
+                    title: h2 ? h2.innerText.trim() : art.id,
+                    text: art.innerText.replace(/\s+/g, ' ').trim()
+                };
+            });
+        }
+
+        function highlight(text, re) {
+            const frag = document.createDocumentFragment();
+            text.split(re).forEach((part, i) => {
+                if (i % 2 === 1) frag.append(el('mark', '', part));
+                else if (part) frag.append(part);
+            });
+            return frag;
+        }
+
+        function runSearch(query) {
+            const box = $('#search-results');
+            const q = query.trim().toLowerCase();
+            box.textContent = '';
+            if (!q) { box.classList.add('hidden'); return; }
+            const terms = q.split(/\s+/).filter(Boolean);
+            const re = new RegExp('(' + terms.map(escapeRe).join('|') + ')', 'gi');
+            const found = wikiIndex().map((item) => {
+                const hay = (item.title + ' ' + item.text).toLowerCase();
+                if (!terms.every((t) => hay.includes(t))) return null;
+                const score = terms.reduce((s, t) => s + (item.title.toLowerCase().includes(t) ? 10 : 0) + hay.split(t).length - 1, 0);
+                return { item, score };
+            }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8);
+
+            box.classList.remove('hidden');
+            if (!found.length) {
+                box.append(el('p', 'px-3 py-3 text-sm text-gray-400', tr('search_empty')));
+                return;
+            }
+            found.forEach(({ item }) => {
+                const low = item.text.toLowerCase();
+                const idx = Math.max(0, low.indexOf(terms[0]));
+                const start = Math.max(0, idx - 50);
+                const snippet = (start > 0 ? '…' : '') + item.text.slice(start, idx + 120) + (idx + 120 < item.text.length ? '…' : '');
+                const a = el('a', 'block rounded-xl px-3 py-2.5 hover:bg-white/5 focus:bg-white/5');
+                a.href = '#' + item.id;
+                a.setAttribute('role', 'option');
+                const t = el('div', 'text-sm font-semibold text-white');
+                t.append(highlight(item.title, re));
+                const s = el('div', 'text-xs text-gray-400 mt-0.5 leading-relaxed');
+                s.append(highlight(snippet, re));
+                a.append(t, s);
+                a.addEventListener('click', () => { box.classList.add('hidden'); });
+                box.append(a);
+            });
+        }
+
+        function openSearch() {
+            $('#mobile-menu').classList.add('hidden');
+            const input = $('#wiki-search');
+            input.scrollIntoView({ block: 'center' });
+            setTimeout(() => input.focus({ preventScroll: true }), 250);
+        }
+
+        function initSearch() {
+            const input = $('#wiki-search');
+            const box = $('#search-results');
+            input.addEventListener('input', () => runSearch(input.value));
+            input.addEventListener('focus', () => { if (input.value.trim()) runSearch(input.value); });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') { input.value = ''; box.classList.add('hidden'); input.blur(); }
+                if (e.key === 'ArrowDown') { const first = $('a', box); if (first) { e.preventDefault(); first.focus(); } }
+                if (e.key === 'Enter') { const first = $('a', box); if (first) first.click(); }
+            });
+            box.addEventListener('keydown', (e) => {
+                const links = $$('a', box);
+                const i = links.indexOf(document.activeElement);
+                if (e.key === 'ArrowDown' && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
+                if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) links[i - 1].focus(); else input.focus(); }
+                if (e.key === 'Escape') { box.classList.add('hidden'); input.focus(); }
+            });
+            document.addEventListener('click', (e) => {
+                if (!box.contains(e.target) && e.target !== input) box.classList.add('hidden');
+            });
+            document.addEventListener('keydown', (e) => {
+                const tag = (document.activeElement && document.activeElement.tagName) || '';
+                if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !(document.activeElement && document.activeElement.isContentEditable)) {
+                    e.preventDefault();
+                    openSearch();
+                }
+            });
+            $$('[data-open-search]').forEach((b) => b.addEventListener('click', openSearch));
+        }
 
         // ==========================================
-        // 6. FLOATING FIRE EMBERS CANVAS ANIMATION
+        // 7. MOBILE MENU & SCROLL REVEAL
         // ==========================================
-        const canvas = document.getElementById('ember-canvas');
-        const ctx = canvas.getContext('2d');
+        function initMenu() {
+            const mobileBtn = $('#mobile-menu-btn');
+            const mobileMenu = $('#mobile-menu');
+            mobileBtn.addEventListener('click', () => {
+                const hidden = mobileMenu.classList.toggle('hidden');
+                mobileBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+            });
+            $$('.mobile-link').forEach((link) => link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileBtn.setAttribute('aria-expanded', 'false');
+            }));
+            document.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-copy]');
+                if (b) copyText(b.getAttribute('data-copy'));
+            });
+        }
+
+        function initReveal() {
+            const items = $$('.reveal');
+            if (!('IntersectionObserver' in window)) { items.forEach((n) => n.classList.add('visible')); return; }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+            }, { threshold: 0.1 });
+            items.forEach((n) => observer.observe(n));
+        }
+
+        // ==========================================
+        // 8. FLOATING FIRE EMBERS (pauses off-screen and in hidden tabs)
+        // ==========================================
+        const canvas = $('#ember-canvas');
+        const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let embers = [];
+        let heroVisible = true;
+        let emberRunning = false;
 
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth;
@@ -1043,9 +1765,7 @@ commands:
         }
 
         class Ember {
-            constructor() {
-                this.reset(true);
-            }
+            constructor() { this.reset(true); }
             reset(initial = false) {
                 this.x = Math.random() * canvas.width;
                 this.y = initial ? Math.random() * canvas.height : canvas.height + 10;
@@ -1059,9 +1779,7 @@ commands:
                 this.y -= this.speedY;
                 this.x += this.speedX + Math.sin(this.y * 0.02) * 0.25;
                 this.alpha -= 0.0018;
-                if (this.y < -10 || this.alpha <= 0) {
-                    this.reset();
-                }
+                if (this.y < -10 || this.alpha <= 0) this.reset();
             }
             draw() {
                 ctx.save();
@@ -1077,31 +1795,54 @@ commands:
         }
 
         function initEmbers() {
+            if (!ctx) return;
             resizeCanvas();
             embers = [];
             const count = window.innerWidth < 640 ? 28 : 55;
-            for (let i = 0; i < count; i++) {
-                embers.push(new Ember());
-            }
+            for (let i = 0; i < count; i++) embers.push(new Ember());
         }
 
         function animateEmbers() {
+            if (!ctx || reduceMotion || !heroVisible || document.hidden) { emberRunning = false; return; }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (const ember of embers) {
-                ember.update();
-                ember.draw();
-            }
+            for (const ember of embers) { ember.update(); ember.draw(); }
             requestAnimationFrame(animateEmbers);
         }
 
-        window.addEventListener('resize', initEmbers);
+        function startEmbers() {
+            if (emberRunning || !ctx || reduceMotion) return;
+            emberRunning = true;
+            requestAnimationFrame(animateEmbers);
+        }
 
-        window.onload = function () {
+        function boot() {
+            currentLang = detectLang();
+            initMenu();
+            initToc();
+            initSearch();
+            decorateWiki();
+            initReveal();
             selectTier(1);
-            switchYaml('config');
+            applyLang();
+            updateDownloadLinks();
+
             initEmbers();
-            animateEmbers();
-        };
+            window.addEventListener('resize', initEmbers);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) startEmbers(); });
+            const hero = $('#top');
+            if (hero && 'IntersectionObserver' in window) {
+                new IntersectionObserver((entries) => {
+                    heroVisible = entries[0].isIntersecting;
+                    if (heroVisible) startEmbers();
+                }).observe(hero);
+            }
+            startEmbers();
+
+            loadReleases();
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+        else boot();
     </script>
 </body>
 </html>
